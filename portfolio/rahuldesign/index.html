@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rahul Bhosale — Design Director</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=Inter:wght@100..900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f7f7;
+      --card: #f7f7f7;
+      --ink: #0a0a0a;
+      --line: #d4d4d4;
+      --postit: #fef3c7;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fixed WebGL Orbital Loop Background */
+    #orbitalBg {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      pointer-events: none; z-index: 0; opacity: 0.42;
+    }
+
+    /* Architectural Hairline Grid */
+    .grid-canvas {
+      position: relative; z-index: 2;
+      max-width: 1280px; margin: 0 auto; padding: 32px 24px 96px;
+      display: grid; grid-template-columns: repeat(12, 1fr); gap: 1px;
+      background: linear-gradient(to right, rgba(0,0,0,0.05) 1px, transparent 1px),
+                  linear-gradient(to bottom, rgba(0,0,0,0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    .bento-card {
+      background: rgba(247, 247, 247, 0.9);
+      backdrop-filter: blur(8px);
+      border: 0.5px solid var(--line);
+      border-radius: 10px;
+      position: relative;
+      transition: box-shadow 0.3s ease;
+    }
+    .bento-card[data-draggable] { cursor: grab; }
+    .bento-card[data-draggable]:active { cursor: grabbing; box-shadow: 0 24px 60px rgba(0,0,0,0.16); z-index: 50; }
+
+    /* Top Bar */
+    .top-bar {
+      grid-column: 1 / -1;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 24px; margin-bottom: 24px;
+    }
+    .pixel-font {
+      font-family: 'DotGothic16', 'JetBrains Mono', monospace;
+      letter-spacing: 0.08em; text-transform: uppercase; font-size: 12px;
+    }
+
+    /* Kinetic Variable Weight Hero */
+    .kinetic-band {
+      grid-column: 1 / -1;
+      background: #0a0a0a; color: #f7f7f7;
+      border-radius: 12px; padding: 48px 24px; margin-bottom: 24px;
+      text-align: center; cursor: crosshair; user-select: none; overflow: hidden;
+    }
+    .kinetic-row {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; line-height: 0.9;
+    }
+    .k-char {
+      display: inline-block; font-size: clamp(2.8rem, 7.5vw, 6.8rem);
+      font-variation-settings: "wght" 900;
+      transition: font-variation-settings 60ms linear;
+    }
+
+    /* Scroll Text Fill Bio Stage */
+    .bio-track {
+      grid-column: 1 / span 7;
+      padding: 36px; margin-bottom: 24px;
+      min-height: 540px;
+    }
+    .bio-header {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+      margin-bottom: 26px;
+    }
+    .goo-greeting {
+      font-size: 28px; font-weight: 600; letter-spacing: -0.03em;
+      filter: url(#goo-threshold);
+    }
+    .goo-word {
+      display: inline-block;
+      transition: filter 210ms ease, opacity 210ms ease;
+    }
+
+    .mode-pills { display: flex; gap: 6px; }
+    .mode-btn {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.12);
+      background: transparent; cursor: pointer; font-family: 'DotGothic16', monospace;
+      font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+      transition: all 0.2s ease;
+    }
+    .mode-btn.is-active { background: #0a0a0a; color: #fff; }
+
+    .bio-copy-wrap {
+      position: relative; font-size: 20px; line-height: 1.48; letter-spacing: -0.025em;
+      font-weight: 500;
+    }
+    .bio-word {
+      display: inline-block; padding: 1px 4px; margin-right: 2px; border-radius: 999px;
+      opacity: 0.18; filter: blur(1.5px);
+      transition: opacity 0.14s ease, filter 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .bio-word.is-lit { opacity: 1; filter: blur(0px); }
+    .bio-word.is-active {
+      opacity: 1; filter: blur(0px); color: #fff !important; background: #0a0a0a !important;
+      transform: scale(1.03);
+    }
+    .bio-word.is-crashed { opacity: 0 !important; pointer-events: none; }
+
+    /* Falling Physics Layer */
+    #crashOverlay {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    }
+    .crash-token {
+      position: absolute; left: 0; top: 0; padding: 2px 6px; border-radius: 999px;
+      font-size: 20px; font-weight: 500; pointer-events: auto; cursor: pointer;
+    }
+
+    /* Interactive 8-Petal Audio Flower */
+    .flower-card {
+      grid-column: 8 / span 5;
+      padding: 28px; margin-bottom: 24px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    }
+    .flower-svg { width: 100%; max-width: 310px; height: auto; overflow: visible; }
+    .petal-btn {
+      cursor: pointer; transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.2s ease;
+      transform-origin: center;
+    }
+    .petal-btn:hover { transform: scale(1.08); }
+
+    /* Experience & Press Bento Rows */
+    .cv-card {
+      grid-column: 1 / span 6; padding: 28px; background: var(--postit);
+    }
+    .press-card {
+      grid-column: 7 / span 6; padding: 28px;
+    }
+    .pluck-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 8px; border-bottom: 0.5px solid rgba(0,0,0,0.1);
+      border-radius: 8px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .pluck-row:hover {
+      background: var(--pill-bg, #0a0a0a); color: var(--pill-fg, #fff);
+      padding-left: 14px; padding-right: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .bio-track, .flower-card, .cv-card, .press-card { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SVG Gooey Threshold Filter -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <filter id="goo-threshold">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="blur"/>
+        <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <canvas id="orbitalBg"></canvas>
+
+  <main class="grid-canvas">
+    <!-- Top Architectural Nav Strip -->
+    <header class="bento-card top-bar">
+      <div>
+        <strong style="font-size:15px;letter-spacing:-0.02em;">Rahul Bhosale</strong>
+        <span class="pixel-font" style="margin-left:12px;opacity:0.55;">Design Director</span>
+      </div>
+      <div class="pixel-font" style="display:flex;gap:16px;align-items:center;">
+        <button id="soundToggleBtn" class="mode-btn is-active">Audio: ON</button>
+        <a href="mailto:hello@rahul.design" style="color:inherit;text-decoration:none;">hello@rahul.design ↗</a>
+      </div>
+    </header>
+
+    <!-- Variable Weight Proximity Hero -->
+    <section class="kinetic-band" id="kineticBand" aria-label="Variable Weight Kinetic Headline">
+      <div class="kinetic-row" id="kRow1"></div>
+      <div class="kinetic-row" id="kRow2"></div>
+      <div class="pixel-font" style="margin-top:14px;opacity:0.5;">Move cursor near glyphs to modulate variable weight · Scroll down to fill manifesto</div>
+    </section>
+
+    <!-- Bio Card with Progressive Scroll Text Fill + Matter Crash -->
+    <section class="bento-card bio-track" id="bioCard">
+      <div class="bio-header">
+        <div class="goo-greeting">
+          <span class="goo-word" id="gooWord">Hello,</span>
+        </div>
+        <div class="mode-pills" role="group" aria-label="Bio length">
+          <button class="mode-btn is-active" data-mode="full">I’m all ears</button>
+          <button class="mode-btn" data-mode="short">TL;DR</button>
+        </div>
+      </div>
+
+      <div class="bio-copy-wrap" id="bioCopyWrap">
+        <div id="bioParagraphs"></div>
+        <div id="crashOverlay"></div>
+      </div>
+
+      <div style="margin-top:24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <label class="pixel-font" style="display:flex;align-items:center;gap:8px;opacity:0.7;">
+          Manual Scrub <input type="range" id="manualScrub" min="0" max="1" step="0.01" value="0.35" style="accent-color:#f97316;" />
+        </label>
+      </div>
+    </section>
+
+    <!-- 8-Petal Audio Flower Card -->
+    <section class="bento-card flower-card" data-draggable>
+      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+        <span class="pixel-font" style="opacity:0.6;">C4 Chime Rosette</span>
+        <span class="pixel-font" style="color:#f97316;">Keys 1 – 8</span>
+      </div>
+
+      <svg class="flower-svg" viewBox="-150 -150 300 300" id="flowerSvg">
+        <circle cx="0" cy="0" r="126" fill="none" stroke="rgba(0,0,0,0.08)" stroke-dasharray="4 4"/>
+        <circle cx="0" cy="0" r="24" fill="#0a0a0a"/>
+      </svg>
+
+      <div class="pixel-font" style="opacity:0.55;text-align:center;">Touch a petal or press 1–8 · Drag any card</div>
+    </section>
+
+    <!-- Experience Bento Card -->
+    <section class="bento-card cv-card" data-draggable>
+      <div class="pixel-font" style="opacity:0.55;margin-bottom:14px;">Experience (Drag card)</div>
+      <div id="cvRows"></div>
+    </section>
+
+    <!-- Press & Awards Bento Card -->
+    <section class="bento-card press-card" data-draggable>
+      <div class="pixel-font" style="opacity:0.55;margin-bottom:14px;">Press &amp; Recognition</div>
+      <div id="pressRows"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import Matter from 'https://esm.sh/matter-js@0.20.0';
+
+    // ---------------------------------------------------------
+    // 1. VARIABLE FONT WEIGHT HERO
+    // ---------------------------------------------------------
+    const kChars = [];
+    [['SCULPTING', 'kRow1'], ['HARMONY', 'kRow2']].forEach(([word, id]) => {
+      const container = document.getElementById(id);
+      [...word].forEach((ch) => {
+        const span = document.createElement('span');
+        span.className = 'k-char';
+        span.textContent = ch;
+        container.appendChild(span);
+        kChars.push(span);
+      });
+    });
+
+    const band = document.getElementById('kineticBand');
+    let kMouse = { x: -999, y: -999, active: false };
+    band.addEventListener('pointermove', (e) => { kMouse = { x: e.clientX, y: e.clientY, active: true }; });
+    band.addEventListener('pointerleave', () => { kMouse.active = false; });
+
+    function updateKineticWeight() {
+      kChars.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const dist = kMouse.active ? Math.hypot(kMouse.x - cx, kMouse.y - cy) : 999;
+        const factor = Math.max(0, 1 - dist / 260);
+        const smooth = factor * factor * (3 - 2 * factor);
+        const w = Math.round(900 - 750 * smooth);
+        el.style.fontVariationSettings = `"wght" ${w}`;
+        el.style.fontWeight = String(w);
+      });
+      requestAnimationFrame(updateKineticWeight);
+    }
+    requestAnimationFrame(updateKineticWeight);
+
+    // ---------------------------------------------------------
+    // 2. GOOEY MULTI-SCRIPT GREETING MORPH
+    // ---------------------------------------------------------
+    const GREETINGS = ["Hello,", "नमस्ते,", "Bonjour,", "こんにちは,", "Hola,", "Ciao,", "안녕하세요,"];
+    const gooWord = document.getElementById('gooWord');
+    let gIdx = 0;
+    setInterval(() => {
+      gooWord.style.filter = 'blur(0.42em)';
+      gooWord.style.opacity = '0.25';
+      setTimeout(() => {
+        gIdx = (gIdx + 1) % GREETINGS.length;
+        gooWord.textContent = GREETINGS[gIdx];
+        gooWord.style.filter = 'blur(0px)';
+        gooWord.style.opacity = '1';
+      }, 210);
+    }, 3000);
+
+    // ---------------------------------------------------------
+    // 3. SCROLL TEXT FILL + BRAND PILLS + MATTER.JS CRASH
+    // ---------------------------------------------------------
+    const PARAGRAPHS = [
+      { text: "I’m Rahul Bhosale. A designer who cares less about how things look and more about whether they actually work and, most importantly, how it feels.", shortKeep: true },
+      { text: "I’ve spent 12+ years at the intersection of product, brand, and people. Long enough to know that design decisions are business decisions.", shortKeep: false },
+      { text: "Disney+ Hotstar — 300M+ users. Polygon — 400M+ wallets. Ola Electric — connected mobility. Housing.com — house hunting, reimagined.", shortKeep: true },
+      { text: "Recently Director of Design at Polygon Labs. These days I’m drawn to the spaces that aren’t figured out yet — AI, fintech, infrastructure.", shortKeep: false },
+      { text: "If you’re building something that deserves great design, I want to be part of it.", shortKeep: true }
+    ];
+
+    const HIGHLIGHTS = {
+      "Disney+": { bg: "#1523E8", fg: "#fff" },
+      "Hotstar": { bg: "#1523E8", fg: "#fff" },
+      "Polygon": { bg: "#8247E5", fg: "#fff" },
+      "Ola": { bg: "#000000", fg: "#fff" },
+      "Electric": { bg: "#000000", fg: "#fff" },
+      "Housing.com": { bg: "#FFD400", fg: "#000" },
+    };
+
+    const wordSpans = [];
+    const bioContainer = document.getElementById('bioParagraphs');
+    PARAGRAPHS.forEach((p) => {
+      const pEl = document.createElement('p');
+      pEl.style.margin = '0 0 16px';
+      p.text.split(' ').forEach((word) => {
+        const sp = document.createElement('span');
+        sp.className = 'bio-word';
+        sp.textContent = word;
+        const clean = word.replace(/[.,—]/g, '');
+        const hl = HIGHLIGHTS[clean];
+        wordSpans.push({ el: sp, word, hl, drop: !p.shortKeep });
+        pEl.appendChild(sp);
+        pEl.appendChild(document.createTextNode(' '));
+      });
+      bioContainer.appendChild(pEl);
+    });
+
+    // Scroll fill sync + Manual scrub
+    const manualScrub = document.getElementById('manualScrub');
+    let useManual = false;
+    manualScrub.addEventListener('input', () => { useManual = true; updateScrollFill(parseFloat(manualScrub.value)); });
+
+    function updateScrollFill(forceRatio = null) {
+      let progress = forceRatio;
+      if (progress === null) {
+        const r = document.getElementById('bioCard').getBoundingClientRect();
+        progress = Math.max(0.06, Math.min(1, (window.innerHeight * 0.65 - r.top) / (r.height * 0.9)));
+        manualScrub.value = progress.toFixed(2);
+      }
+      const activeIdx = Math.min(wordSpans.length - 1, Math.floor(progress * wordSpans.length));
+      wordSpans.forEach((item, idx) => {
+        const isLit = idx < activeIdx;
+        const isActive = idx === activeIdx;
+        item.el.classList.toggle('is-lit', isLit);
+        item.el.classList.toggle('is-active', isActive);
+        if (isLit && item.hl) {
+          item.el.style.backgroundColor = item.hl.bg;
+          item.el.style.color = item.hl.fg;
+        } else if (!isActive) {
+          item.el.style.backgroundColor = 'transparent';
+          item.el.style.color = '#0a0a0a';
+        }
+      });
+    }
+    window.addEventListener('scroll', () => { if (!useManual) updateScrollFill(); }, { passive: true });
+    updateScrollFill(0.35);
+
+    // Matter.js TL;DR Word Crash
+    const crashOverlay = document.getElementById('crashOverlay');
+    let crashEngine = null, crashBodies = [], crashRaf = 0;
+
+    function triggerCrash(enableCrash) {
+      if (crashRaf) cancelAnimationFrame(crashRaf);
+      crashOverlay.innerHTML = '';
+      crashBodies = [];
+      if (!enableCrash) {
+        wordSpans.forEach((w) => w.el.classList.remove('is-crashed'));
+        return;
+      }
+
+      const wrap = document.getElementById('bioCopyWrap');
+      const wrapRect = wrap.getBoundingClientRect();
+      crashEngine = Matter.Engine.create({ gravity: { x: 0, y: 1.8 } });
+      Matter.Composite.add(crashEngine.world, [
+        Matter.Bodies.rectangle(wrapRect.width / 2, wrapRect.height + 24, wrapRect.width + 100, 50, { isStatic: true }),
+        Matter.Bodies.rectangle(-25, wrapRect.height / 2, 50, wrapRect.height + 100, { isStatic: true }),
+        Matter.Bodies.rectangle(wrapRect.width + 25, wrapRect.height / 2, 50, wrapRect.height + 100, { isStatic: true }),
+      ]);
+
+      wordSpans.forEach((item) => {
+        if (!item.drop) return;
+        const r = item.el.getBoundingClientRect();
+        item.el.classList.add('is-crashed');
+        const x = r.left - wrapRect.left + r.width / 2;
+        const y = r.top - wrapRect.top + r.height / 2;
+        const body = Matter.Bodies.rectangle(x, y, Math.max(24, r.width), Math.max(18, r.height), { restitution: 0.72, friction: 0.05 });
+        Matter.Body.setVelocity(body, { x: (Math.random() - 0.5) * 3, y: -Math.random() * 2 });
+        Matter.Composite.add(crashEngine.world, body);
+        const tok = document.createElement('span');
+        tok.className = 'crash-token';
+        tok.textContent = item.word;
+        crashOverlay.appendChild(tok);
+        crashBodies.push({ body, el: tok });
+      });
+
+      const step = () => {
+        Matter.Engine.update(crashEngine, 1000 / 60);
+        crashBodies.forEach(({ body, el }) => {
+          el.style.transform = `translate(-50%, -50%) translate(${body.position.x}px, ${body.position.y}px) rotate(${body.angle}rad)`;
+        });
+        crashRaf = requestAnimationFrame(step);
+      };
+      crashRaf = requestAnimationFrame(step);
+    }
+
+    document.querySelectorAll('.mode-btn[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn[data-mode]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        triggerCrash(btn.dataset.mode === 'short');
+      });
+    });
+
+    // ---------------------------------------------------------
+    // 4. WEB AUDIO C4 CHIME FLOWER + EXPERIENCE PLUCKS
+    // ---------------------------------------------------------
+    let audioOn = true;
+    let actx = null;
+    const NOTES = [261.63, 311.13, 349.23, 392.00, 466.16, 523.25, 622.25, 698.46];
+    const PETAL_COLS = ["#f97316", "#2563eb", "#a855f7", "#ef4444", "#eab308", "#ec4899", "#10b981", "#0ea5e9"];
+
+    function playChime(freq, dur = 0.55) {
+      if (!audioOn) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!actx) actx = new Ctx();
+      if (actx.state === 'suspended') actx.resume();
+      const osc = actx.createOscillator();
+      const g = actx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, actx.currentTime);
+      g.gain.setValueAtTime(0.08, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+      osc.connect(g).connect(actx.destination);
+      osc.start();
+      osc.stop(actx.currentTime + dur);
+    }
+
+    document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+      audioOn = !audioOn;
+      e.currentTarget.textContent = audioOn ? 'Audio: ON' : 'Audio: OFF';
+      e.currentTarget.classList.toggle('is-active', audioOn);
+    });
+
+    const flowerSvg = document.getElementById('flowerSvg');
+    const petalEls = NOTES.map((freq, idx) => {
+      const ang = (idx * Math.PI) / 4;
+      const cx = Math.cos(ang) * 74, cy = Math.sin(ang) * 74;
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'petal-btn');
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', cx); circle.setAttribute('cy', cy); circle.setAttribute('r', 36);
+      circle.setAttribute('fill', 'none'); circle.setAttribute('stroke', '#0a0a0a'); circle.setAttribute('stroke-width', '2');
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('x', cx); txt.setAttribute('y', cy + 4); txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('font-size', '12'); txt.setAttribute('font-family', 'JetBrains Mono, monospace');
+      txt.textContent = idx + 1;
+
+      const strike = () => {
+        playChime(freq, 0.7);
+        circle.setAttribute('fill', PETAL_COLS[idx]);
+        txt.setAttribute('fill', '#fff');
+        setTimeout(() => { circle.setAttribute('fill', 'none'); txt.setAttribute('fill', '#0a0a0a'); }, 450);
+      };
+      g.addEventListener('pointerdown', strike);
+      g.append(circle, txt);
+      flowerSvg.appendChild(g);
+      return strike;
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const n = parseInt(e.key, 10);
+      if (n >= 1 && n <= 8 && petalEls[n - 1]) petalEls[n - 1]();
+    });
+
+    // Experience & Press Rows
+    [
+      { name: "Polygon Labs", year: "2024 – 26", role: "Director of Design", pill: "#8247E5", fg: "#fff" },
+      { name: "Ola Electric", year: "2021 – 22", role: "Principal Product Designer", pill: "#000", fg: "#fff" },
+      { name: "Disney+ Hotstar", year: "2018 – 21", role: "Sr. Interaction Designer II", pill: "#1523E8", fg: "#fff" },
+      { name: "Housing.com", year: "2015 – 18", role: "Sr. Interaction Designer", pill: "#FFD400", fg: "#000" },
+    ].forEach((r, i) => {
+      const div = document.createElement('div');
+      div.className = 'pluck-row';
+      div.style.setProperty('--pill-bg', r.pill);
+      div.style.setProperty('--pill-fg', r.fg);
+      div.innerHTML = `<div><strong>${r.name}</strong> <span style="opacity:0.65;font-size:12px;">— ${r.role}</span></div><span style="font-size:12px;font-weight:600;">${r.year}</span>`;
+      div.addEventListener('pointerenter', () => playChime(NOTES[i % 8] * 1.5, 0.16));
+      document.getElementById('cvRows').appendChild(div);
+    });
+
+    [
+      { name: "Fortune Crypto", year: "2026", role: "Polygon", pill: "#FACC15", fg: "#000" },
+      { name: "Apple TV App of the Year", year: "2020", role: "Disney+ Hotstar", pill: "#2563EB", fg: "#fff" },
+      { name: "Red Elephant", year: "2014", role: "Kyoorious Design Yatra", pill: "#EF4444", fg: "#fff" },
+    ].forEach((r, i) => {
+      const div = document.createElement('div');
+      div.className = 'pluck-row';
+      div.style.setProperty('--pill-bg', r.pill);
+      div.style.setProperty('--pill-fg', r.fg);
+      div.innerHTML = `<div><strong>${r.name}</strong> <span style="opacity:0.65;font-size:12px;">— ${r.role}</span></div><span style="font-size:12px;font-weight:600;">${r.year}</span>`;
+      div.addEventListener('pointerenter', () => playChime(NOTES[(i + 3) % 8] * 1.5, 0.16));
+      document.getElementById('pressRows').appendChild(div);
+    });
+
+    // Draggable Bento Cards
+    document.querySelectorAll('[data-draggable]').forEach((card) => {
+      let sx = 0, sy = 0, ox = 0, oy = 0, down = false;
+      card.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, a, .petal-btn, .pluck-row')) return;
+        down = true; sx = e.clientX; sy = e.clientY;
+        const m = card.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
+        ox = m ? parseFloat(m[1]) : 0; oy = m ? parseFloat(m[2]) : 0;
+        card.setPointerCapture(e.pointerId);
+        card.style.transition = 'none';
+      });
+      card.addEventListener('pointermove', (e) => {
+        if (!down) return;
+        card.style.transform = `translate(${ox + e.clientX - sx}px, ${oy + e.clientY - sy}px)`;
+      });
+      card.addEventListener('pointerup', () => {
+        down = false; card.style.transition = 'transform 0.35s var(--ease-out)';
+      });
+    });
+
+    // ---------------------------------------------------------
+    // 5. WEBGL ORBITAL SMIN RINGS SHADER (Verbatim FRAG_SRC)
+    // ---------------------------------------------------------
+    const orbCanvas = document.getElementById('orbitalBg');
+    const gl = orbCanvas.getContext('webgl');
+    if (gl) {
+      const vs = `attribute vec2 p; void main(){ gl_Position=vec4(p,0.0,1.0); }`;
+      const fs = `precision highp float;
+        uniform vec2 u_res;
+        uniform float u_t;
+        const float PI = 3.141592653589793;
+        const float TAU = 6.283185307179586;
+        float smin(float a, float b, float k) {
+          float h = clamp(0.5 + 0.5 * (b - a) / max(k, 1e-6), 0.0, 1.0);
+          return mix(b, a, h) - k * h * (1.0 - h);
+        }
+        void main() {
+          vec2 p = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
+          float px = 1.0 / u_res.y;
+          float r = length(p);
+          float a = atan(p.y, p.x);
+          float GOO_K = 8.0 * px;
+          float ringSd = abs(r - 0.244) - px * 1.2;
+          float s = fract(u_t * 1.5);
+          for (int i = 0; i < 6; i++) {
+            float rr = 0.209 * pow(1.667, s + float(i));
+            ringSd = smin(ringSd, abs(r - rr) - px * 1.2, GOO_K);
+          }
+          float ink = 1.0 - smoothstep(-px, px, ringSd);
+          float rot = radians(90.0) * u_t;
+          float k = 12.0 / TAU;
+          float dAng = abs(fract((a + rot) * k + 0.5) - 0.5) / k;
+          ink = max(ink, (1.0 - smoothstep(0.0, px * 1.4, dAng * r)) * step(0.244, r));
+          vec3 col = mix(vec3(0.968), vec3(0.15), ink * 0.45);
+          gl_FragColor = vec4(col, 1.0);
+        }`;
+      const comp = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
+      const pr = gl.createProgram();
+      gl.attachShader(pr, comp(gl.VERTEX_SHADER, vs));
+      gl.attachShader(pr, comp(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(pr);
+      gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(pr, 'p');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+      function renderOrb(now) {
+        if (orbCanvas.width !== window.innerWidth || orbCanvas.height !== window.innerHeight) {
+          orbCanvas.width = window.innerWidth; orbCanvas.height = window.innerHeight;
+          gl.viewport(0, 0, orbCanvas.width, orbCanvas.height);
+        }
+        gl.uniform2f(gl.getUniformLocation(pr, 'u_res'), orbCanvas.width, orbCanvas.height);
+        gl.uniform1f(gl.getUniformLocation(pr, 'u_t'), (now / 12000) % 1);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        requestAnimationFrame(renderOrb);
+      }
+      requestAnimationFrame(renderOrb);
+    }
+  </script>
+</body>
+</html>

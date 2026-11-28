@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Audio Petal Flower — Rahul Bhosale</title>
+<style>
+  body { margin:0; background:#f7f7f7; display:grid; place-items:center; min-height:100vh; font-family:monospace; }
+  g { cursor:pointer; }
+</style>
+</head>
+<body>
+<svg viewBox="-140 -140 280 280" width="320" height="320" id="fl">
+  <circle cx="0" cy="0" r="22" fill="#0a0a0a"/>
+</svg>
+<script>
+const N=[261.63,311.13,349.23,392,466.16,523.25,622.25,698.46], C=['#f97316','#2563eb','#a855f7','#ef4444','#eab308','#ec4899','#10b981','#0ea5e9'];
+let actx;
+function play(f){ actx=actx||new AudioContext(); if(actx.state==='suspended')actx.resume(); const o=actx.createOscillator(),g=actx.createGain(); o.frequency.value=f; g.gain.setValueAtTime(.08,actx.currentTime); g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.55); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime+.6); }
+const svg=document.getElementById('fl');
+N.forEach((f,i)=>{
+  const a=i*Math.PI/4, cx=Math.cos(a)*68, cy=Math.sin(a)*68;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx',cx); c.setAttribute('cy',cy); c.setAttribute('r',32); c.setAttribute('fill','#fff'); c.setAttribute('stroke','#0a0a0a'); c.setAttribute('stroke-width',2);
+  g.append(c);
+  g.onpointerdown=()=>{play(f); c.setAttribute('fill',C[i]); setTimeout(()=>c.setAttribute('fill','#fff'),380);};
+  svg.append(g);
+});
+</script>
+</body>
+</html>

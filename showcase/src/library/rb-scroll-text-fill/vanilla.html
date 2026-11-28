@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Scroll Text Fill — Rahul Bhosale</title>
+<style>
+  body { margin:0; background:#f7f7f7; color:#0a0a0a; font-family:Inter,system-ui,sans-serif; padding:48px; }
+  .wrap { max-width:720px; margin:auto; font-size:24px; line-height:1.5; font-weight:500; }
+  .w { display:inline-block; padding:1px 6px; border-radius:999px; opacity:.18; transition:all .15s; }
+  .w.lit { opacity:1; }
+  .w.act { opacity:1; background:#0a0a0a; color:#fff; }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+<input type="range" id="sc" min="0" max="1" step="0.01" value="0.35" style="display:block;margin:28px auto;width:300px;" />
+<script>
+const TXT="I'm Rahul Bhosale. A designer who cares less about how things look and more about whether they work at Polygon Hotstar and Housing.com.".split(' ');
+const wrap=document.getElementById('wrap');
+const spans=TXT.map(t=>{const s=document.createElement('span');s.className='w';s.textContent=t;wrap.append(s,' ');return s;});
+function upd(p){const a=Math.min(spans.length-1,Math.floor(p*spans.length));spans.forEach((s,i)=>{s.classList.toggle('lit',i<a);s.classList.toggle('act',i===a);});}
+document.getElementById('sc').oninput=e=>upd(+e.target.value);
+upd(0.35);
+</script>
+</body>
+</html>
