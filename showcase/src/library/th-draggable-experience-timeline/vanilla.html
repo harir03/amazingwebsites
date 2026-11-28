@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Experience Ruler Timeline — Todd Hamilton</title>
+<style>
+  body { margin:0; background:#f5f5f5; font-family:Inter,system-ui,sans-serif; padding:48px; }
+  .ruler { background:#fff; border:1px solid #0002; border-radius:16px; padding:24px; display:flex; align-items:flex-end; gap:8px; height:86px; cursor:ew-resize; }
+  .t { width:2px; height:28px; background:#0004; transform-origin:bottom; transition:transform .15s; }
+</style>
+</head>
+<body>
+<div class="ruler" id="ruler"></div>
+<div id="yr" style="margin-top:16px;font-family:monospace;font-weight:bold;">Year: 2025</div>
+<script>
+const r=document.getElementById('ruler'), bars=[];
+for(let i=0;i<44;i++){const d=document.createElement('div');d.className='t';r.appendChild(d);bars.push(d);}
+r.onpointermove=e=>{
+  const rect=r.getBoundingClientRect(), p=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
+  document.getElementById('yr').textContent='Year: '+Math.round(2004+p*21);
+  bars.forEach((b,i)=>{const d=Math.abs(i-p*43), f=Math.max(0,1-d/6); b.style.transform=`scaleY(${1+f*f*.9})`; b.style.background=f>.6?'#0084ff':'#0004';});
+};
+</script>
+</body>
+</html>

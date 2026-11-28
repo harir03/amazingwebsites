@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Todd Hamilton — Design Engineer &amp; Prototyper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --ink: #232324;
+      --muted: #6e6e73;
+      --lime: #e0f27e;
+      --blue: #0084ff;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    #macCanvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 1;
+    }
+
+    /* Top Chrome & Debug HUD */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      padding: 18px 26px; display: flex; align-items: center; justify-content: space-between;
+      pointer-events: none;
+    }
+    .topbar > * { pointer-events: auto; }
+
+    .brand-chip {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 8px 14px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer;
+    }
+    .fps-badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      padding: 3px 8px; border-radius: 6px; background: var(--lime); color: #111;
+    }
+
+    .debug-bar {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 5px 8px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .dbg-btn {
+      padding: 6px 12px; border-radius: 999px; border: none; background: transparent;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600;
+      color: var(--muted); cursor: pointer; transition: all 0.2s ease;
+    }
+    .dbg-btn.is-active, .dbg-btn:hover { background: var(--ink); color: #fff; }
+    .dbg-btn.is-lime.is-active { background: var(--lime); color: #111; }
+
+    /* Floating Scramble Info Card */
+    .info-placard {
+      position: fixed; right: 32px; top: 96px; width: min(300px, 86vw);
+      z-index: 25; padding: 18px 20px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: 0 18px 45px rgba(0, 0, 0, 0.08);
+      pointer-events: auto;
+    }
+
+    /* Bottom Project Dock */
+    .project-dock {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 40; max-width: calc(100vw - 32px);
+      display: flex; align-items: center; gap: 6px; overflow-x: auto;
+      padding: 6px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
+    }
+    .dock-item {
+      padding: 8px 14px; border-radius: 999px; border: none; background: transparent;
+      font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--ink);
+      cursor: pointer; transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+    }
+    .dock-item:hover { background: var(--lime); transform: translateY(-2px); }
+    .dock-item.is-active { background: var(--ink); color: var(--lime); }
+
+    /* Zoomed CRT Case Study Drawer */
+    .work-drawer {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(16px);
+      padding: 84px 32px 40px; overflow-y: auto;
+      opacity: 0; pointer-events: none; transform: scale(0.95);
+      transition: opacity 0.4s var(--ease-out), transform 0.45s var(--ease-out);
+    }
+    .work-drawer.is-open { opacity: 1; pointer-events: auto; transform: scale(1); }
+
+    /* About View Overlay + Draggable Timeline */
+    .about-drawer {
+      position: fixed; inset: 0; z-index: 55;
+      background: #f5f5f5; padding: 88px 32px 64px; overflow-y: auto;
+      transform: translateY(100%);
+      transition: transform 0.55s var(--ease-out);
+    }
+    .about-drawer.is-open { transform: translateY(0); }
+
+    .timeline-box {
+      position: relative; background: #fff; border: 1px solid rgba(0,0,0,0.08);
+      border-radius: 20px; padding: 28px; margin: 28px 0; overflow-x: auto; user-select: none;
+    }
+    .timeline-strip {
+      position: relative; display: flex; align-items: flex-end; gap: 11px; height: 86px;
+      cursor: grab; padding: 0 24px;
+    }
+    .timeline-strip:active { cursor: grabbing; }
+    .t-bar {
+      width: 1.5px; background: rgba(0,0,0,0.2); border-radius: 2px;
+      transform-origin: bottom; transition: transform 0.22s ease, background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .t-bar.is-year { background: rgba(0,0,0,0.65); }
+
+    .job-row {
+      display: grid; grid-template-columns: 120px 1fr 1fr; gap: 12px;
+      padding: 12px 14px; border-bottom: 1px solid rgba(0,0,0,0.06);
+      font-size: 14px; border-radius: 10px; cursor: pointer; transition: background 0.2s ease;
+    }
+    .job-row:hover, .job-row.is-active { background: var(--lime); }
+
+    @media (max-width: 768px) {
+      .info-placard { display: none; }
+      .debug-bar { display: none; }
+      .job-row { grid-template-columns: 1fr; gap: 2px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="macCanvas"></canvas>
+
+  <header class="topbar">
+    <div class="brand-chip" id="homeChip">
+      <span>todd.hamilton</span>
+      <span class="fps-badge" id="fpsHud">60 FPS</span>
+    </div>
+
+    <div class="debug-bar">
+      <button class="dbg-btn" id="btnWire">WIREFRAME</button>
+      <button class="dbg-btn is-active" id="btnLights">LIGHTS: ON</button>
+      <button class="dbg-btn" id="btnGrid">GRID: OFF</button>
+      <button class="dbg-btn is-active is-lime" id="btnGlitch">CRT GLITCH</button>
+      <button class="dbg-btn" id="btnAbout">ABOUT / TIMELINE</button>
+    </div>
+  </header>
+
+  <!-- Scramble Info Placard -->
+  <aside class="info-placard">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.14em;color:var(--muted);" id="infoDate">2017 – 2022</div>
+    <h1 style="font-size:20px;font-weight:700;margin:4px 0 6px;letter-spacing:-0.02em;" id="infoTitle">Facebook Marketplace</h1>
+    <p style="font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 14px;" id="infoDesc">Leading design initiatives for Facebook Marketplace.</p>
+    <button id="zoomCaseBtn" style="width:100%;padding:9px 14px;border-radius:999px;border:none;background:var(--ink);color:var(--lime);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;cursor:pointer;">
+      Zoom Into CRT ↗
+    </button>
+  </aside>
+
+  <!-- Bottom Cartridge Switcher -->
+  <nav class="project-dock" id="projectDock" aria-label="Macintosh Disks"></nav>
+
+  <!-- Zoomed Case Study Overlay -->
+  <section class="work-drawer" id="workDrawer" aria-label="Zoomed Project Details">
+    <div style="max-width:860px;margin:0 auto;">
+      <button id="zoomOutBtn" style="padding:8px 16px;border-radius:999px;border:1px solid rgba(0,0,0,0.16);background:#fff;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;cursor:pointer;margin-bottom:24px;">
+        ← Zoom Out to Desk
+      </button>
+      <div style="border-radius:20px;overflow:hidden;border:1px solid rgba(0,0,0,0.1);background:#fff;">
+        <img id="drawerImg" src="" alt="" style="width:100%;height:340px;object-fit:cover;display:block;" />
+        <div style="padding:32px;">
+          <div id="drawerDate" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);margin-bottom:6px;"></div>
+          <h2 id="drawerTitle" style="font-size:36px;margin:0 0 12px;letter-spacing:-0.03em;"></h2>
+          <p id="drawerDesc" style="font-size:16px;line-height:1.65;color:#4a4a4e;margin:0;"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About & Timeline (2004 - 2025) -->
+  <section class="about-drawer" id="aboutDrawer" aria-label="About and Experience Timeline">
+    <div style="max-width:960px;margin:0 auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:500;margin:0;">“If a picture is worth 1000 words, a prototype is worth 1000 meetings.” — IDEO</h2>
+        <button id="closeAboutBtn" style="padding:8px 16px;border-radius:999px;border:1px solid rgba(0,0,0,0.16);background:#fff;font-weight:600;cursor:pointer;">Close ✕</button>
+      </div>
+      <p style="font-size:16px;line-height:1.7;color:#4a4a4e;max-width:740px;">
+        Prototyping opens the door to happy accidents — interactions, shaders, and UI choreography never uncovered by static mockups. Drag along the 2004–2025 ruler below:
+      </p>
+
+      <div class="timeline-box">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:12px;">
+          DRAG OR HOVER TIMELINE TICKS (2004 – 2025) · CURRENT: <strong id="timelineYearLabel">2025</strong>
+        </div>
+        <div class="timeline-strip" id="timelineStrip"></div>
+      </div>
+
+      <div id="jobList"></div>
+    </div>
+  </section>
+
+  <script type="module">
+    import * as THREE from 'https://esm.sh/three@0.170.0';
+
+    const PROJECTS = [
+      { id: "marketplace", title: "Facebook Marketplace", short: "Marketplace", date: "2017–2022 · Lead Designer", color: "#0084ff", desc: "Leading mobile & desktop design systems, buyer/seller flows, and real-time commerce prototypes for Facebook Marketplace.", img: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=800&auto=format&fit=crop" },
+      { id: "aiproxy", title: "AIProxy", short: "AIProxy", date: "2024–Present · Cofounder", color: "#10b981", desc: "Developer infrastructure tool protecting API keys across millions of iOS & AI inference requests.", img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=800&auto=format&fit=crop" },
+      { id: "golfgoals", title: "Golf Goals", short: "Golf Goals", date: "2025 · Creator", color: "#84cc16", desc: "Native iOS golf analytics and Vision-powered shot tracer app built in SwiftUI.", img: "https://images.unsplash.com/photo-1535131749006-b7f58c99034b?q=80&w=800&auto=format&fit=crop" },
+      { id: "letterfall", title: "Letterfall", short: "Letterfall", date: "2022 · Creator", color: "#f97316", desc: "Tactile iOS puzzle game combining Scrabble lexicography with falling Tetris physics.", img: "https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=800&auto=format&fit=crop" },
+      { id: "abc", title: "ABC Finder", short: "ABC Finder", date: "2011–2012 · Creator", color: "#ec4899", desc: "Alphabet scavenger hunt powered by Core ML real-time camera object detection.", img: "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=800&auto=format&fit=crop" },
+      { id: "swiftui", title: "SwiftUI Prototypes", short: "SwiftUI", date: "2023–Present", color: "#3b82f6", desc: "Micro-interaction laboratory: spring magnifying glasses, GlassText shaders, and camera viewfinder filters.", img: "https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=800&auto=format&fit=crop" },
+      { id: "facebook", title: "Facebook Platform Tools", short: "Facebook", date: "2016–2024 · Product Designer", color: "#1d4ed8", desc: "Redesigned developer portal, SDK documentation flows, and social plugins used across millions of sites.", img: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&auto=format&fit=crop" },
+      { id: "joypad", title: "Joypad", short: "Joypad", date: "2011–2013 · Cofounder", color: "#a855f7", desc: "iPhone game controller SDK turning any smartphone into a low-latency wireless arcade pad.", img: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=800&auto=format&fit=crop" },
+      { id: "figma", title: "Figma to Swift", short: "Figma → Swift", date: "2021 · Creator", color: "#f59e0b", desc: "Design engineering plugin exporting Figma typography and color tokens straight into Swift Packages.", img: "https://images.unsplash.com/photo-1545235617-9465d2a55698?q=80&w=800&auto=format&fit=crop" },
+      { id: "archive", title: "Shader & UI Archive", short: "Archive", date: "2011–2025", color: "#64748b", desc: "Decade of interactive prototypes, WebGL shaders, particle simulations, and hardware experiments.", img: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop" },
+    ];
+
+    const JOBS = [
+      { y1: 2024, y2: 2025, name: "AIProxy", role: "Cofounder" },
+      { y1: 2023, y2: 2024, name: "Facebook Design Studio", role: "Design architect" },
+      { y1: 2017, y2: 2023, name: "Facebook Marketplace", role: "Design lead" },
+      { y1: 2014, y2: 2017, name: "Facebook Platform Team", role: "Design lead" },
+      { y1: 2012, y2: 2014, name: "Joypad", role: "Cofounder" },
+      { y1: 2010, y2: 2012, name: "Bantam Live", role: "Design engineer" },
+      { y1: 2004, y2: 2010, name: "Freelance", role: "Web designer" },
+    ];
+
+    // Text Scramble Effect (matches wT)
+    function scrambleText(el, targetText) {
+      let step = 0;
+      const timer = setInterval(() => {
+        step += 1;
+        let out = '';
+        for (let i = 0; i < targetText.length; i++) {
+          if (i < step) out += targetText[i];
+          else if (targetText[i] === ' ') out += ' ';
+          else out += String.fromCharCode(65 + Math.floor(Math.random() * 52));
+        }
+        el.textContent = out;
+        if (step >= targetText.length) clearInterval(timer);
+      }, 18);
+    }
+
+    // ---------------------------------------------------------
+    // 1. THREE.JS RETRO MACINTOSH + CRT SHADER SCENE
+    // ---------------------------------------------------------
+    const canvas = document.getElementById('macCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.setClearColor('#f5f5f5', 1);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 1.35, 5.2);
+
+    const ambLight = new THREE.AmbientLight('#ffffff', 0.6);
+    const keyLight = new THREE.DirectionalLight('#ffffff', 2.0);
+    keyLight.position.set(2.4, 5.5, 5.0);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    const hemiLight = new THREE.HemisphereLight('#e0f2ff', '#a89f91', 0.7);
+    scene.add(ambLight, keyLight, hemiLight);
+
+    // Subtle Grid Helper + Radial Floor Shadow Plane
+    const gridHelper = new THREE.GridHelper(24, 48, 0xd4d4d8, 0xe4e4e7);
+    gridHelper.position.y = -0.85;
+    gridHelper.visible = false;
+    scene.add(gridHelper);
+
+    const floorGeo = new THREE.PlaneGeometry(14, 14);
+    const floorMat = new THREE.ShadowMaterial({ opacity: 0.14 });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.85;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Procedural Vintage Macintosh Group
+    const macGroup = new THREE.Group();
+    scene.add(macGroup);
+
+    const puttyMat = new THREE.MeshStandardMaterial({ color: '#e5ddd0', roughness: 0.65, metalness: 0.02 });
+    const darkTrimMat = new THREE.MeshStandardMaterial({ color: '#2b2b2e', roughness: 0.5 });
+
+    // Base plinth
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.22, 1.48), puttyMat);
+    plinth.position.set(0, -0.74, 0);
+    plinth.castShadow = plinth.receiveShadow = true;
+    macGroup.add(plinth);
+
+    // Main CRT Torso
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.88, 2.05, 1.56), puttyMat);
+    chassis.position.set(0, 0.36, -0.02);
+    chassis.castShadow = chassis.receiveShadow = true;
+    macGroup.add(chassis);
+
+    // Screen Bezel Recess Frame
+    const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.52, 1.18, 0.14), darkTrimMat);
+    bezel.position.set(0, 0.64, 0.72);
+    macGroup.add(bezel);
+
+    // Floppy Drive Slot & Eject Pinhole
+    const floppy = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.06, 0.06), darkTrimMat);
+    floppy.position.set(0.32, -0.26, 0.75);
+    macGroup.add(floppy);
+
+    // Rainbow Apple emblem square
+    const badgeMat = new THREE.MeshBasicMaterial({ color: '#e0f27e' });
+    const badge = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.12, 0.05), badgeMat);
+    badge.position.set(-0.62, -0.28, 0.75);
+    macGroup.add(badge);
+
+    // Procedural Espresso Mug on Left Desk
+    const mugGroup = new THREE.Group();
+    const mugMat = new THREE.MeshStandardMaterial({ color: '#f2efe9', roughness: 0.25 });
+    const mugBody = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.42, 32), mugMat);
+    mugBody.castShadow = mugBody.receiveShadow = true;
+    const mugCoffee = new THREE.Mesh(new THREE.CircleGeometry(0.21, 24), new THREE.MeshStandardMaterial({ color: '#3b2414', roughness: 0.1 }));
+    mugCoffee.rotation.x = -Math.PI / 2; mugCoffee.position.y = 0.19;
+    const mugHandle = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.032, 12, 24, Math.PI), mugMat);
+    mugHandle.rotation.z = -Math.PI / 2; mugHandle.position.set(0.23, 0, 0);
+    mugGroup.add(mugBody, mugCoffee, mugHandle);
+    mugGroup.position.set(-1.55, -0.64, 0.35);
+    scene.add(mugGroup);
+
+    // Generate crisp high-contrast textures for CRT Screen
+    function makeScreenTexture(p) {
+      const c = document.createElement('canvas'); c.width = 640; c.height = 480;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0e1116'; ctx.fillRect(0, 0, 640, 480);
+      // Macintosh System bar
+      ctx.fillStyle = '#e0f27e'; ctx.fillRect(0, 0, 640, 38);
+      ctx.fillStyle = '#111'; ctx.font = '700 16px "JetBrains Mono", monospace';
+      ctx.fillText(`⌘ ${p.short.toUpperCase()} OS 1.0`, 18, 25);
+      // App Window
+      ctx.strokeStyle = p.color; ctx.lineWidth = 4;
+      ctx.strokeRect(48, 72, 544, 340);
+      ctx.fillStyle = p.color + '28';
+      ctx.fillRect(48, 72, 544, 340);
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 38px Inter, sans-serif';
+      ctx.fillText(p.title, 78, 185);
+      ctx.font = '400 18px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#e0f27e';
+      ctx.fillText(p.date, 78, 228);
+      ctx.fillStyle = 'rgba(255,255,255,0.78)';
+      ctx.font = '400 18px Inter, sans-serif';
+      ctx.fillText(p.desc.slice(0, 52) + '...', 78, 285);
+      return new THREE.CanvasTexture(c);
+    }
+    const screenTextures = PROJECTS.map(makeScreenTexture);
+
+    // Exact CRT Screen Shader (zT verbatim features: scanlines, glitch split, ripple shockwave, fresnel gloss, white zoom fade)
+    const crtUniforms = {
+      uTexture: { value: screenTextures[0] },
+      uTime: { value: 0 },
+      uScanLineIntensity: { value: 0.05 },
+      uGlitchIntensity: { value: 0 },
+      uRippleAmount: { value: 0 },
+      uRipplePhase: { value: 0 },
+      uFadeToWhite: { value: 0 }
+    };
+    const crtVS = `varying vec2 vUv; varying vec3 vNormal; void main(){ vUv = uv; vNormal = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+    const crtFS = `
+      precision highp float;
+      uniform sampler2D uTexture;
+      uniform float uTime;
+      uniform float uScanLineIntensity;
+      uniform float uGlitchIntensity;
+      uniform float uRippleAmount;
+      uniform float uRipplePhase;
+      uniform float uFadeToWhite;
+      varying vec2 vUv;
+      varying vec3 vNormal;
+
+      float rand(vec2 st){ return fract(sin(dot(st.xy, vec2(12.9898,78.233)))*43758.5453123); }
+
+      void main(){
+        vec2 uv = vUv;
+        vec2 cp = (uv - 0.5) * 2.0;
+        float cl = length(cp) + 1e-4;
+        if (uRippleAmount > 0.0) {
+          float ring = 1.0 - smoothstep(0.0, 0.16, abs(cl - uRipplePhase));
+          uv += (cp / cl) * ring * 0.06 * uRippleAmount;
+        }
+        uv = clamp(uv, 0.0, 1.0);
+        vec3 col = texture2D(uTexture, uv).rgb;
+        if (uGlitchIntensity > 0.001) {
+          float j = (rand(vec2(floor(uv.y * 180.0), floor(uTime * 18.0))) - 0.5) * 0.035 * uGlitchIntensity;
+          col = vec3(
+            texture2D(uTexture, clamp(uv + vec2(j, 0.0), 0.0, 1.0)).r,
+            col.g,
+            texture2D(uTexture, clamp(uv - vec2(j, 0.0), 0.0, 1.0)).b
+          );
+        }
+        float scan = pow(sin(vUv.y * 180.0 + uTime * -3.5) * 0.5 + 0.5, 2.0);
+        col += scan * uScanLineIntensity;
+        float fres = pow(1.0 - max(dot(normalize(vNormal), vec3(0.0,0.0,1.0)), 0.0), 2.5);
+        col += vec3(0.85, 0.95, 1.0) * fres * 0.25;
+        col = mix(col, vec3(1.0), uFadeToWhite);
+        gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+      }
+    `;
+    const screenMat = new THREE.ShaderMaterial({
+      uniforms: crtUniforms,
+      vertexShader: crtVS,
+      fragmentShader: crtFS
+    });
+    const screenPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 1.02), screenMat);
+    screenPlane.position.set(0, 0.64, 0.805);
+    macGroup.add(screenPlane);
+
+    // Controls State
+    let activeIdx = 0;
+    let glitchEnabled = true;
+    let lightsOn = true;
+    let zoomedIn = false;
+    let zoomProgress = 0;
+    let rippleTime = 99;
+    let camMouse = { tx: 0, ty: 0, sx: 0, sy: 0 };
+
+    window.addEventListener('pointermove', (e) => {
+      camMouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
+      camMouse.ty = -(e.clientY / window.innerHeight) * 2 + 1;
+    });
+
+    function selectDisk(idx) {
+      activeIdx = idx;
+      const p = PROJECTS[idx];
+      crtUniforms.uTexture.value = screenTextures[idx];
+      rippleTime = 0;
+      badgeMat.color.set(p.color);
+      scrambleText(document.getElementById('infoDate'), p.date);
+      scrambleText(document.getElementById('infoTitle'), p.title);
+      scrambleText(document.getElementById('infoDesc'), p.desc);
+      [...document.getElementById('projectDock').children].forEach((b, i) => b.classList.toggle('is-active', i === idx));
+    }
+
+    const dock = document.getElementById('projectDock');
+    PROJECTS.forEach((p, i) => {
+      const b = document.createElement('button');
+      b.className = 'dock-item' + (i === 0 ? ' is-active' : '');
+      b.textContent = p.short;
+      b.addEventListener('click', () => selectDisk(i));
+      dock.appendChild(b);
+    });
+
+    // Debug Buttons
+    document.getElementById('btnWire').addEventListener('click', (e) => {
+      const on = !puttyMat.wireframe;
+      puttyMat.wireframe = darkTrimMat.wireframe = mugMat.wireframe = on;
+      e.currentTarget.classList.toggle('is-active', on);
+    });
+    document.getElementById('btnLights').addEventListener('click', (e) => {
+      lightsOn = !lightsOn;
+      ambLight.intensity = lightsOn ? 0.6 : 0.08;
+      keyLight.intensity = lightsOn ? 2.0 : 0.15;
+      hemiLight.intensity = lightsOn ? 0.7 : 0.1;
+      e.currentTarget.textContent = lightsOn ? 'LIGHTS: ON' : 'LIGHTS: DIM';
+      e.currentTarget.classList.toggle('is-active', lightsOn);
+    });
+    document.getElementById('btnGrid').addEventListener('click', (e) => {
+      gridHelper.visible = !gridHelper.visible;
+      e.currentTarget.textContent = gridHelper.visible ? 'GRID: ON' : 'GRID: OFF';
+      e.currentTarget.classList.toggle('is-active', gridHelper.visible);
+    });
+    document.getElementById('btnGlitch').addEventListener('click', (e) => {
+      glitchEnabled = !glitchEnabled;
+      e.currentTarget.classList.toggle('is-active', glitchEnabled);
+    });
+
+    // Zoom Into CRT
+    const workDrawer = document.getElementById('workDrawer');
+    function openZoomCase() {
+      zoomedIn = true;
+      const p = PROJECTS[activeIdx];
+      document.getElementById('drawerImg').src = p.img;
+      document.getElementById('drawerDate').textContent = p.date;
+      document.getElementById('drawerTitle').textContent = p.title;
+      document.getElementById('drawerDesc').textContent = p.desc;
+      setTimeout(() => workDrawer.classList.add('is-open'), 260);
+    }
+    document.getElementById('zoomCaseBtn').addEventListener('click', openZoomCase);
+    document.getElementById('zoomOutBtn').addEventListener('click', () => {
+      zoomedIn = false;
+      workDrawer.classList.remove('is-open');
+    });
+
+    // ---------------------------------------------------------
+    // 2. ABOUT TIMELINE (2004 - 2025) SPRING TICKS
+    // ---------------------------------------------------------
+    const timelineStrip = document.getElementById('timelineStrip');
+    const yearLabel = document.getElementById('timelineYearLabel');
+    const totalTicks = (2025 - 2004) * 4 + 1;
+    const barEls = [];
+    for (let i = 0; i < totalTicks; i++) {
+      const b = document.createElement('div');
+      const isYear = i % 4 === 0;
+      b.className = 't-bar' + (isYear ? ' is-year' : '');
+      b.style.height = isYear ? '42px' : '26px';
+      timelineStrip.appendChild(b);
+      barEls.push(b);
+    }
+    const jobList = document.getElementById('jobList');
+    const jobRows = JOBS.map((j, idx) => {
+      const div = document.createElement('div');
+      div.className = 'job-row';
+      div.innerHTML = `<strong>${j.y1} – ${j.y2 === 2025 ? 'Present' : j.y2}</strong><span>${j.name}</span><span style="color:var(--muted);">${j.role}</span>`;
+      div.addEventListener('pointerenter', () => highlightTickForYear((j.y1 + j.y2) * 0.5, idx));
+      jobList.appendChild(div);
+      return div;
+    });
+
+    function highlightTickForYear(year, forceJobIdx = -1) {
+      const tickCenter = ((year - 2004) / (2025 - 2004)) * (totalTicks - 1);
+      yearLabel.textContent = String(Math.round(year));
+      barEls.forEach((b, i) => {
+        const d = Math.abs(i - tickCenter);
+        const f = Math.max(0, 1 - d / 8);
+        const s = 1 + f * f * 0.75;
+        b.style.transform = `scaleY(${s.toFixed(2)})`;
+        b.style.background = f > 0.65 ? '#0084ff' : '';
+      });
+      jobRows.forEach((r, i) => {
+        const j = JOBS[i];
+        const hit = forceJobIdx >= 0 ? i === forceJobIdx : year >= j.y1 && year <= j.y2;
+        r.classList.toggle('is-active', hit);
+      });
+    }
+    timelineStrip.addEventListener('pointermove', (e) => {
+      const rect = timelineStrip.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      highlightTickForYear(2004 + ratio * (2025 - 2004));
+    });
+    highlightTickForYear(2025, 0);
+
+    const aboutDrawer = document.getElementById('aboutDrawer');
+    document.getElementById('btnAbout').addEventListener('click', () => aboutDrawer.classList.add('is-open'));
+    document.getElementById('closeAboutBtn').addEventListener('click', () => aboutDrawer.classList.remove('is-open'));
+    document.getElementById('homeChip').addEventListener('click', () => {
+      aboutDrawer.classList.remove('is-open');
+      workDrawer.classList.remove('is-open');
+      zoomedIn = false;
+    });
+
+    // Render Loop + FPS Meter
+    function resize() {
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    let frames = 0, fpsTimer = performance.now(), lastNow = performance.now();
+    const fpsHud = document.getElementById('fpsHud');
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastNow) / 1000);
+      lastNow = now;
+      frames++;
+      if (now - fpsTimer > 500) {
+        fpsHud.textContent = `${Math.round(frames * 1000 / (now - fpsTimer))} FPS`;
+        frames = 0; fpsTimer = now;
+      }
+
+      crtUniforms.uTime.value = now / 1000;
+      if (rippleTime < 0.85) {
+        rippleTime += dt * 1.4;
+        crtUniforms.uRipplePhase.value = rippleTime;
+        crtUniforms.uRippleAmount.value = Math.max(0, 1 - rippleTime);
+      } else {
+        crtUniforms.uRippleAmount.value = 0;
+      }
+      crtUniforms.uGlitchIntensity.value = glitchEnabled && !zoomedIn && ((now / 1000) % 4.5 < 0.28) ? 0.9 : 0;
+
+      zoomProgress += ((zoomedIn ? 1 : 0) - zoomProgress) * 0.1;
+      crtUniforms.uFadeToWhite.value = Math.max(0, (zoomProgress - 0.35) / 0.65);
+
+      camMouse.sx += (camMouse.tx - camMouse.sx) * 0.08;
+      camMouse.sy += (camMouse.ty - camMouse.sy) * 0.08;
+
+      const baseX = -0.35 + camMouse.sx * 0.65;
+      const baseY = 1.15 - camMouse.sy * 0.35;
+      camera.position.set(
+        baseX * (1 - zoomProgress),
+        baseY * (1 - zoomProgress) + 0.64 * zoomProgress,
+        5.2 * (1 - zoomProgress) + 1.15 * zoomProgress
+      );
+      camera.lookAt(0, 0.42 + zoomProgress * 0.22, 0);
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

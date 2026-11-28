@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Retro Computer CRT — Todd Hamilton</title>
+<style>
+  body { margin:0; background:#f5f5f5; display:grid; place-items:center; min-height:100vh; font-family:monospace; }
+  canvas { border-radius:18px; border:1px solid #0002; }
+</style>
+</head>
+<body>
+<canvas id="c" width="760" height="440"></canvas>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+function draw(now){
+  const t=now/1000;
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,760,440);
+  ctx.save(); ctx.translate(380,210);
+  ctx.fillStyle='#e5ddd0'; ctx.strokeStyle='#232324'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.roundRect(-115,-135,230,270,14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#0e1116'; ctx.fillRect(-86,-105,172,126);
+  ctx.fillStyle='#e0f27e'; ctx.font='bold 14px monospace'; ctx.fillText('MARKETPLACE OS',-64,-52);
+  ctx.fillStyle='rgba(255,255,255,.07)';
+  for(let y=-105+(t*24)%6;y<20;y+=6) ctx.fillRect(-86,y,172,1.5);
+  ctx.restore(); requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
