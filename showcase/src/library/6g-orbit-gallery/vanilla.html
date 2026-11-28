@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>3D Orbit Gallery — 6G Studio</title>
+<style>
+  body { margin:0; background:#fff; color:#0b0b0c; font-family:monospace; height:100vh; overflow:hidden; }
+  canvas { width:100vw; height:100vh; display:block; cursor:grab; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const WORKS=[['BALENCIAGA','#ff295e'],['GENTLE MONSTER','#9b7cff'],['RIMOWA','#00c8ff'],['CHANEL','#f6c177'],['NIKE','#ff6b4a'],['SONY','#60a5fa']];
+let ang=0, vel=0;
+window.onwheel=e=>vel+=e.deltaY*.01;
+function tick(){
+  c.width=innerWidth; c.height=innerHeight;
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+  vel*=.94; ang+=.01+vel*.02;
+  const rx=c.width*.32;
+  WORKS.map(([t,col],i)=>{
+    const a=(i/WORKS.length)*Math.PI*2+ang;
+    return {t,col,a,x:Math.sin(a)*rx,y:Math.sin(a*1.4)*60,z:Math.cos(a)*220};
+  }).sort((a,b)=>a.z-b.z).forEach(({t,col,a,x,y,z})=>{
+    const p=560/(560-z), cw=120*p*Math.max(.2,Math.abs(Math.cos(a))), ch=150*p;
+    ctx.save(); ctx.translate(c.width/2+x*p, c.height/2+y*p);
+    ctx.fillStyle=col; ctx.fillRect(-cw/2,-ch/2,cw,ch);
+    ctx.fillStyle='#fff'; ctx.textAlign='center'; if(cw>40) ctx.fillText(t,0,6);
+    ctx.restore();
+  });
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>

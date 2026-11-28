@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Inverted Difference Nav &amp; Clocks — 6G Studio</title>
+<style>
+  body { margin:0; font-family:monospace; background:#fff; color:#0b0b0c; padding:32px; transition:all .4s; }
+  body.dark { background:#0b0b0c; color:#fff; }
+  .item { padding:14px; border:1px solid #8884; border-radius:12px; margin:8px 0; cursor:pointer; }
+  .item:hover { background:#ff295e; color:#fff; border-color:#ff295e; }
+</style>
+</head>
+<body>
+<div style="display:flex;justify-content:space-between;margin-bottom:24px;">
+  <span id="clk"></span>
+  <button onclick="document.body.classList.toggle('dark')">Toggle Difference Mode</button>
+</div>
+<div class="item">01 · BALENCIAGA RUNWAY</div>
+<div class="item">02 · GENTLE MONSTER</div>
+<div class="item">03 · RIMOWA ARCHIVE</div>
+<script>
+const u=()=>{const n=new Date(),f=z=>new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(n);
+document.getElementById('clk').textContent=`PARIS ${f('Europe/Paris')}  |  SEOUL ${f('Asia/Seoul')}`;};
+u(); setInterval(u,1000);
+</script>
+</body>
+</html>

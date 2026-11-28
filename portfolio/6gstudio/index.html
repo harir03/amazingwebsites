@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6G Studio — Digital Design &amp; Creative Tech (Paris / Seoul)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #0b0b0c;
+      --pink: #ff295e;
+      --ease-6g: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.is-dark {
+      --bg: #070708;
+      --fg: #ffffff;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--fg);
+      font-family: 'Space Grotesk', sans-serif;
+      transition: background-color 0.45s var(--ease-6g), color 0.45s var(--ease-6g);
+    }
+
+    #orbitCanvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 1;
+      cursor: grab;
+    }
+    #orbitCanvas:active { cursor: grabbing; }
+
+    /* Top Chrome Bar (Mix-Blend Difference feel) */
+    .hud-top {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+      padding: 20px 26px; display: flex; align-items: center; justify-content: space-between;
+      pointer-events: none;
+    }
+    .hud-top > * { pointer-events: auto; }
+
+    .logo-mark {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900; font-size: 20px; letter-spacing: 0.08em;
+      display: inline-flex; align-items: center; gap: 10px;
+      cursor: pointer; background: none; border: none; color: inherit;
+    }
+    .logo-badge {
+      padding: 4px 10px; border-radius: 4px; background: var(--pink); color: #fff; font-size: 11px;
+      font-family: 'JetBrains Mono', monospace; letter-spacing: 0.14em;
+    }
+
+    .clocks {
+      display: flex; align-items: center; gap: 22px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.05em;
+    }
+    .clocks span b { color: var(--pink); }
+
+    .nav-pills {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .pill-btn {
+      padding: 7px 14px; border-radius: 999px;
+      border: 1px solid currentColor; background: transparent; color: inherit;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .pill-btn:hover, .pill-btn.is-active {
+      background: var(--pink); border-color: var(--pink); color: #fff;
+    }
+
+    /* Bottom Orbit Controls + Hover Readout */
+    .hud-bottom {
+      position: fixed; bottom: 20px; left: 26px; right: 26px; z-index: 30;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+      pointer-events: none;
+    }
+    .hud-bottom > * { pointer-events: auto; }
+
+    .hover-readout {
+      min-height: 44px;
+      font-family: 'Orbitron', sans-serif;
+    }
+    .hover-readout__eyebrow {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      text-transform: uppercase; letter-spacing: 0.16em; opacity: 0.55;
+    }
+    .hover-readout__title {
+      font-size: clamp(18px, 2.4vw, 28px); font-weight: 700; letter-spacing: 0.04em;
+    }
+
+    .shader-tuner {
+      display: flex; align-items: center; gap: 14px;
+      padding: 8px 16px; border-radius: 999px;
+      border: 1px solid rgba(128,128,128,0.28);
+      background: rgba(128,128,128,0.08);
+      backdrop-filter: blur(10px);
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    }
+
+    /* Inverted Floating Loupe Preview */
+    .loupe-preview {
+      position: fixed; z-index: 25; pointer-events: none;
+      width: 170px; height: 220px; border-radius: 14px; overflow: hidden;
+      border: 2px solid var(--pink);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      transform: translate(-50%, -115%) scale(0.8);
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.3s var(--ease-6g);
+    }
+    .loupe-preview.is-visible {
+      opacity: 1;
+      transform: translate(-50%, -115%) scale(1);
+    }
+    .loupe-preview img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.15); }
+
+    /* Pink Clients Wave Overlay */
+    .overlay-panel {
+      position: fixed; inset: 0; z-index: 50;
+      padding: 96px 40px 44px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transform: translateY(100%);
+      transition: transform 0.6s var(--ease-6g);
+      overflow-y: auto;
+    }
+    .overlay-panel.is-open { transform: translateY(0); }
+    .overlay-panel--clients { background: var(--pink); color: #fff; }
+    .overlay-panel--about { background: var(--bg); color: var(--fg); border-top: 2px solid var(--pink); }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 70;
+      background: rgba(8,8,10,0.85); backdrop-filter: blur(16px);
+      color: #fff; display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    .lightbox.is-open { display: flex; }
+
+    @media (max-width: 768px) {
+      .clocks { display: none; }
+      .shader-tuner { display: none; }
+      .hud-top, .hud-bottom { padding: 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="orbitCanvas"></canvas>
+
+  <div class="loupe-preview" id="loupe">
+    <img id="loupeImg" src="" alt="" />
+  </div>
+
+  <header class="hud-top">
+    <button class="logo-mark" id="resetOrbitBtn">
+      <span>6G STUDIO</span>
+      <span class="logo-badge">ORBIT 3D</span>
+    </button>
+
+    <div class="clocks">
+      <span>PARIS <b id="clockParis">--:--:--</b></span>
+      <span>SEOUL <b id="clockSeoul">--:--:--</b></span>
+    </div>
+
+    <div class="nav-pills">
+      <button class="pill-btn" id="layoutBtn">LAYOUT: HELIX</button>
+      <button class="pill-btn" id="darkBtn">DARK</button>
+      <button class="pill-btn" id="soundBtn">SOUND: ON</button>
+      <button class="pill-btn" id="clientsBtn">CLIENTS</button>
+      <button class="pill-btn" id="aboutBtn">INFO</button>
+    </div>
+  </header>
+
+  <footer class="hud-bottom">
+    <div class="hover-readout">
+      <div class="hover-readout__eyebrow" id="hoverMeta">DRAG OR WHEEL TO ORBIT · CLICK CARD TO INSPECT</div>
+      <div class="hover-readout__title" id="hoverTitle">10 SELECTED ARCHIVES</div>
+    </div>
+
+    <div class="shader-tuner">
+      <label style="display:flex;align-items:center;gap:6px;">
+        BEND H <input type="range" id="bendRange" min="0" max="0.9" step="0.05" value="0.42" style="width:70px;accent-color:var(--pink);" />
+      </label>
+      <button class="pill-btn" id="tumbleBtn" style="padding:4px 10px;">ZERO-G TUMBLE</button>
+    </div>
+  </footer>
+
+  <!-- Pink Clients Panel -->
+  <section class="overlay-panel overlay-panel--clients" id="clientsPanel" aria-label="Clients Roster">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.18em;">COLLABORATIONS &amp; COMMISSIONS</span>
+      <button class="pill-btn" style="border-color:#fff;color:#fff;" id="closeClients">CLOSE ✕</button>
+    </div>
+    <div style="margin:32px 0;font-family:'Orbitron',sans-serif;font-size:clamp(24px,4.6vw,64px);line-height:1.15;font-weight:700;">
+      BALENCIAGA · NIKE · CHANEL · HYUNDAI LABS · GENTLE MONSTER · RIMOWA · SAINT LAURENT · SONY MUSIC · SAMSUNG C&amp;T
+    </div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:12px;opacity:0.85;">
+      PARIS 11E · SEOUL SEONGSU — CREATIVE DIRECTION &amp; REALTIME 3D
+    </div>
+  </section>
+
+  <!-- About Panel -->
+  <section class="overlay-panel overlay-panel--about" id="aboutPanel" aria-label="Studio Info">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--pink);letter-spacing:0.18em;">STUDIO PROFILE</span>
+      <button class="pill-btn" id="closeAbout">CLOSE ✕</button>
+    </div>
+    <div style="max-width:780px;margin:auto 0;">
+      <h2 style="font-family:'Orbitron',sans-serif;font-size:clamp(28px,4vw,52px);margin:0 0 20px;">BRIDGING SPATIAL WEBGL &amp; FASHION CULTURE</h2>
+      <p style="font-size:16px;line-height:1.7;opacity:0.8;">
+        Operating between Paris and Seoul, 6G Studio builds interactive 3D worlds, sculptural product flagships, and custom GPU shader systems for luxury fashion houses and technology pioneers.
+      </p>
+    </div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:12px;opacity:0.6;">
+      contact@6g-studio.com · @6g.studio
+    </div>
+  </section>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div style="max-width:780px;width:100%;background:#111114;border:1px solid rgba(255,255,255,0.16);border-radius:20px;overflow:hidden;">
+      <img id="lbImg" src="" alt="" style="width:100%;height:380px;object-fit:cover;display:block;" />
+      <div style="padding:28px;display:flex;justify-content:space-between;align-items:center;gap:16px;">
+        <div>
+          <div id="lbCat" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--pink);margin-bottom:4px;"></div>
+          <h3 id="lbTitle" style="font-family:'Orbitron',sans-serif;font-size:26px;margin:0;"></h3>
+        </div>
+        <button class="pill-btn" style="border-color:#fff;color:#fff;" id="closeLb">CLOSE ✕</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://esm.sh/three@0.170.0';
+
+    const WORKS = [
+      { title: "BALENCIAGA RUNWAY", cat: "3D Flagship · 2026", color: "#ff295e", img: "https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=700&auto=format&fit=crop" },
+      { title: "GENTLE MONSTER JENNIE", cat: "Spatial Retail · WebGL", color: "#9b7cff", img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=700&auto=format&fit=crop" },
+      { title: "RIMOWA ALUMINUM ARCHIVE", cat: "Shader Inspection", color: "#00c8ff", img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?q=80&w=700&auto=format&fit=crop" },
+      { title: "CHANEL NO.5 CRYSTAL", cat: "Refractive Lookbook", color: "#f6c177", img: "https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=700&auto=format&fit=crop" },
+      { title: "HYUNDAI MOBILITY POD", cat: "Realtime Telemetry", color: "#34d399", img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=700&auto=format&fit=crop" },
+      { title: "NIKE AIR MAX PULSE", cat: "Interactive Launch", color: "#ff6b4a", img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=700&auto=format&fit=crop" },
+      { title: "SEOUL DESIGN BIENNALE", cat: "Identity & Motion", color: "#ec4899", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=700&auto=format&fit=crop" },
+      { title: "SAINT LAURENT RIVE", cat: "Monochrome Archive", color: "#e5e5e5", img: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=700&auto=format&fit=crop" },
+      { title: "SONY ACOUSTIC SPHERE", cat: "Web Audio · 3D", color: "#60a5fa", img: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=700&auto=format&fit=crop" },
+      { title: "PARIS FASHION WEEK", cat: "Kinetic Runway", color: "#facc15", img: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?q=80&w=700&auto=format&fit=crop" },
+    ];
+
+    // Live Paris & Seoul Clocks
+    function updateClocks() {
+      const now = new Date();
+      const fmt = (tz) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(now);
+      document.getElementById('clockParis').textContent = fmt('Europe/Paris');
+      document.getElementById('clockSeoul').textContent = fmt('Asia/Seoul');
+    }
+    updateClocks();
+    setInterval(updateClocks, 1000);
+
+    // Web Audio Synthesizer (6G Procedural Sound)
+    let soundOn = true;
+    let darkMode = false;
+    let audioCtx = null;
+    function playSynth(freq = 440, dur = 0.14) {
+      if (!soundOn) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = darkMode ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(darkMode ? freq * 0.72 : freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    }
+
+    // Generate crisp high-res CanvasTextures (guarantees 100% WebGL safety without CORS blocks)
+    function makeWorkTexture(w, idx) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 640;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 512, 640);
+      g.addColorStop(0, '#141418');
+      g.addColorStop(1, w.color);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 640);
+      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+      for (let i = 40; i < 512; i += 64) { ctx.strokeRect(i, 40, 512 - i * 2, 560); }
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 42px Orbitron, sans-serif';
+      ctx.fillText(`0${idx + 1}`.slice(-2), 36, 76);
+      ctx.font = '700 32px Space Grotesk, sans-serif';
+      w.title.split(' ').forEach((word, li) => ctx.fillText(word, 36, 480 + li * 42));
+      ctx.font = '500 18px JetBrains Mono, monospace';
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.fillText(w.cat.toUpperCase(), 36, 595);
+
+      const tex = new THREE.CanvasTexture(c);
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => {
+        ctx.drawImage(im, 0, 0, 512, 640);
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.fillRect(0, 440, 512, 200);
+        ctx.fillStyle = '#fff';
+        ctx.font = '700 28px Orbitron, sans-serif';
+        ctx.fillText(w.title, 28, 520);
+        ctx.font = '500 16px JetBrains Mono, monospace';
+        ctx.fillStyle = '#ff295e';
+        ctx.fillText(w.cat.toUpperCase(), 28, 560);
+        tex.needsUpdate = true;
+      };
+      im.src = w.img;
+      return tex;
+    }
+
+    // Three.js Scene
+    const canvas = document.getElementById('orbitCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor('#ffffff', 1);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 14.5);
+
+    const lightA = new THREE.DirectionalLight('#ffffff', 2.2);
+    lightA.position.set(-4, 6, 8);
+    const lightB = new THREE.AmbientLight('#ffffff', 1.1);
+    scene.add(lightA, lightB);
+
+    // Center Procedural Cloth/Crystal Avatar
+    const avatarGroup = new THREE.Group();
+    const avatarMat = new THREE.MeshStandardMaterial({ color: '#ff295e', metalness: 0.75, roughness: 0.2, wireframe: false });
+    const avatarMesh = new THREE.Mesh(new THREE.TorusKnotGeometry(1.15, 0.36, 128, 24), avatarMat);
+    const avatarWire = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.65, 1),
+      new THREE.MeshBasicMaterial({ color: '#0b0b0c', wireframe: true, transparent: true, opacity: 0.25 })
+    );
+    avatarGroup.add(avatarMesh, avatarWire);
+    scene.add(avatarGroup);
+
+    // Helical Wireframe Tube Cage (CustomShader 6 equivalent)
+    const cageGeo = new THREE.CylinderGeometry(5.8, 5.8, 18, 36, 18, true);
+    const cageMat = new THREE.MeshBasicMaterial({ color: '#000000', wireframe: true, transparent: true, opacity: 0.08 });
+    const cageMesh = new THREE.Mesh(cageGeo, cageMat);
+    scene.add(cageMesh);
+
+    // Exact 6G Parabolic Bend + Tumble + SDF Rounded Corner Card Shader
+    const orbitGroup = new THREE.Group();
+    scene.add(orbitGroup);
+
+    const cardVS = `
+      uniform float uBendH;
+      uniform float uBendV;
+      uniform vec2 uTumble;
+      uniform float uPress;
+      uniform float uHover;
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        vec2 q = uv * 2.0 - 1.0;
+        vec3 p = position;
+        p.z -= ((1.0 - q.x * q.x) * uBendH + (1.0 - q.y * q.y) * uBendV) * (1.0 + uHover * 0.35);
+        p *= 1.0 + uHover * 0.06 - uPress * 0.05;
+        if (uTumble != vec2(0.0)) {
+          float cx = cos(uTumble.x), sx = sin(uTumble.x);
+          float cz = cos(uTumble.y), sz = sin(uTumble.y);
+          mat3 rx = mat3(1.0,0.0,0.0, 0.0,cx,sx, 0.0,-sx,cx);
+          mat3 rz = mat3(cz,sz,0.0, -sz,cz,0.0, 0.0,0.0,1.0);
+          p = rx * (rz * p);
+        }
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }
+    `;
+    const cardFS = `
+      precision highp float;
+      uniform sampler2D uMap;
+      uniform float uHover;
+      varying vec2 vUv;
+      void main() {
+        vec2 q = abs(vUv - 0.5) - vec2(0.47, 0.47);
+        float d = length(max(q, 0.0)) - 0.03;
+        if (d > 0.0) discard;
+        vec4 tex = texture2D(uMap, vUv);
+        tex.rgb = mix(tex.rgb, tex.rgb * 1.12, uHover);
+        gl_FragColor = tex;
+      }
+    `;
+
+    const cardMeshes = WORKS.map((w, idx) => {
+      const geo = new THREE.PlaneGeometry(2.1, 2.6, 20, 24);
+      const mat = new THREE.ShaderMaterial({
+        vertexShader: cardVS,
+        fragmentShader: cardFS,
+        side: THREE.DoubleSide,
+        uniforms: {
+          uMap: { value: makeWorkTexture(w, idx) },
+          uBendH: { value: 0.42 },
+          uBendV: { value: 0.24 },
+          uTumble: { value: new THREE.Vector2(0, 0) },
+          uHover: { value: 0 },
+          uPress: { value: 0 }
+        }
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.userData = { idx, work: w, hoverVal: 0 };
+      orbitGroup.add(mesh);
+      return mesh;
+    });
+
+    // Interaction State
+    let scrollAngle = 0;
+    let velAngle = 0.16;
+    let tumbleTarget = 0;
+    let tumbleCur = 0;
+    let flatLayout = false;
+    let bendH = 0.42;
+    let hoveredIdx = -1;
+    const pointer = new THREE.Vector2(-99, -99);
+    const raycaster = new THREE.Raycaster();
+    const loupe = document.getElementById('loupe');
+    const loupeImg = document.getElementById('loupeImg');
+
+    window.addEventListener('wheel', (e) => {
+      velAngle += e.deltaY * 0.0028;
+    }, { passive: true });
+
+    let dragging = false, prevX = 0;
+    canvas.addEventListener('pointerdown', (e) => { dragging = true; prevX = e.clientX; });
+    window.addEventListener('pointermove', (e) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      loupe.style.left = `${e.clientX}px`;
+      loupe.style.top = `${e.clientY}px`;
+      if (dragging) {
+        const dx = e.clientX - prevX;
+        prevX = e.clientX;
+        velAngle += dx * -0.003;
+      }
+    });
+    window.addEventListener('pointerup', () => { dragging = false; });
+
+    canvas.addEventListener('click', () => {
+      if (hoveredIdx >= 0) {
+        const w = WORKS[hoveredIdx];
+        playSynth(620, 0.16);
+        document.getElementById('lbImg').src = w.img;
+        document.getElementById('lbCat').textContent = w.cat.toUpperCase();
+        document.getElementById('lbTitle').textContent = w.title;
+        document.getElementById('lightbox').classList.add('is-open');
+      } else {
+        playSynth(320, 0.22);
+        velAngle += 1.2;
+      }
+    });
+
+    document.getElementById('bendRange').addEventListener('input', (e) => { bendH = parseFloat(e.target.value); });
+    document.getElementById('tumbleBtn').addEventListener('click', () => {
+      tumbleTarget = tumbleTarget ? 0 : 1;
+      playSynth(540, 0.18);
+    });
+    document.getElementById('layoutBtn').addEventListener('click', (e) => {
+      flatLayout = !flatLayout;
+      e.currentTarget.textContent = flatLayout ? 'LAYOUT: RING' : 'LAYOUT: HELIX';
+      playSynth(480, 0.14);
+    });
+    document.getElementById('darkBtn').addEventListener('click', () => {
+      darkMode = !darkMode;
+      document.body.classList.toggle('is-dark', darkMode);
+      renderer.setClearColor(darkMode ? '#070708' : '#ffffff', 1);
+      cageMat.color.set(darkMode ? '#ff295e' : '#000000');
+      cageMat.opacity = darkMode ? 0.18 : 0.08;
+      avatarWire.material.color.set(darkMode ? '#ffffff' : '#0b0b0c');
+      playSynth(380, 0.22);
+    });
+    document.getElementById('soundBtn').addEventListener('click', (e) => {
+      soundOn = !soundOn;
+      e.currentTarget.textContent = soundOn ? 'SOUND: ON' : 'SOUND: OFF';
+      if (soundOn) playSynth(520, 0.12);
+    });
+    document.getElementById('resetOrbitBtn').addEventListener('click', () => {
+      tumbleTarget = 0; bendH = 0.42; document.getElementById('bendRange').value = 0.42;
+      playSynth(440, 0.15);
+    });
+
+    document.getElementById('clientsBtn').addEventListener('click', () => document.getElementById('clientsPanel').classList.add('is-open'));
+    document.getElementById('closeClients').addEventListener('click', () => document.getElementById('clientsPanel').classList.remove('is-open'));
+    document.getElementById('aboutBtn').addEventListener('click', () => document.getElementById('aboutPanel').classList.add('is-open'));
+    document.getElementById('closeAbout').addEventListener('click', () => document.getElementById('aboutPanel').classList.remove('is-open'));
+    document.getElementById('closeLb').addEventListener('click', () => document.getElementById('lightbox').classList.remove('is-open'));
+
+    function resize() {
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    let last = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const t = now / 1000;
+
+      velAngle *= 0.94;
+      scrollAngle += (velAngle + 0.14) * dt;
+      tumbleCur += (tumbleTarget - tumbleCur) * 0.08;
+
+      avatarGroup.rotation.y += dt * 0.45;
+      avatarGroup.rotation.x = Math.sin(t * 0.7) * 0.25;
+      cageMesh.rotation.y = -scrollAngle * 0.5;
+
+      // Raycast hovered card
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(cardMeshes);
+      const nextHov = hits.length ? hits[0].object.userData.idx : -1;
+      if (nextHov !== hoveredIdx) {
+        hoveredIdx = nextHov;
+        if (hoveredIdx >= 0) {
+          const w = WORKS[hoveredIdx];
+          playSynth(580 + hoveredIdx * 24, 0.08);
+          document.getElementById('hoverMeta').textContent = w.cat.toUpperCase();
+          document.getElementById('hoverTitle').textContent = w.title;
+          loupeImg.src = w.img;
+          loupe.classList.add('is-visible');
+        } else {
+          document.getElementById('hoverMeta').textContent = 'DRAG OR WHEEL TO ORBIT · CLICK CARD TO INSPECT';
+          document.getElementById('hoverTitle').textContent = '10 SELECTED ARCHIVES';
+          loupe.classList.remove('is-visible');
+        }
+      }
+
+      const radius = 5.2;
+      const count = cardMeshes.length;
+      cardMeshes.forEach((m, i) => {
+        const ang = (i / count) * Math.PI * 2 + scrollAngle;
+        const helixY = flatLayout ? 0 : Math.sin(ang * 1.5 + t * 0.35) * 1.85;
+        m.position.set(Math.sin(ang) * radius, helixY, Math.cos(ang) * radius);
+        m.lookAt(Math.sin(ang) * (radius + 6), helixY, Math.cos(ang) * (radius + 6));
+
+        const targetHov = i === hoveredIdx ? 1 : 0;
+        m.userData.hoverVal += (targetHov - m.userData.hoverVal) * 0.14;
+        const u = m.material.uniforms;
+        u.uBendH.value = bendH;
+        u.uBendV.value = bendH * 0.6;
+        u.uHover.value = m.userData.hoverVal;
+        u.uTumble.value.set(
+          tumbleCur * Math.sin(t + i) * 0.35,
+          tumbleCur * Math.cos(t * 0.8 + i) * 0.35
+        );
+      });
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
