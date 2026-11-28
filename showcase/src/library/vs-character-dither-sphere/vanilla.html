@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Interactive Character Sphere — Viki Studio</title>
+<style>
+  body { margin:0; background:#f3f3f3; height:100vh; overflow:hidden; font-family:monospace; }
+  canvas { width:100vw; height:100vh; display:block; cursor:crosshair; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d'), CH=" .:-=+*#%@", g=Math.PI*(3-Math.sqrt(5));
+const pts=Array.from({length:850},(_,i)=>{const y=1-(i/849)*2,r=Math.sqrt(1-y*y),t=g*i;return{x:Math.cos(t)*r,y,z:Math.sin(t)*r,vx:0,vy:0,dx:0,dy:0};});
+let rot=0, mx=-999, my=-999;
+c.onpointermove=e=>{mx=e.clientX; my=e.clientY;};
+function tick(){
+  c.width=innerWidth; c.height=innerHeight;
+  ctx.fillStyle='#f3f3f3'; ctx.fillRect(0,0,c.width,c.height);
+  rot+=.008; const cy=Math.cos(rot), sy=Math.sin(rot), rad=Math.min(c.width,c.height)*.32;
+  ctx.font='600 12px monospace'; ctx.textAlign='center';
+  pts.map(p=>{
+    const rx=p.x*cy-p.z*sy, rz=p.x*sy+p.z*cy, sx=c.width/2+rx*rad, sy2=c.height/2+p.y*rad;
+    const d=Math.hypot(sx-mx, sy2-my);
+    if(d<110&&d>1){p.vx+=(sx-mx)/d*.4-(sy2-my)/d*.5;p.vy+=(sy2-my)/d*.4+(sx-mx)/d*.5;}
+    p.vx=(p.vx-p.dx*.12)*.84; p.vy=(p.vy-p.dy*.12)*.84; p.dx+=p.vx; p.dy+=p.vy;
+    return {x:sx+p.dx, y:sy2+p.dy, z:rz, lum:Math.max(.05, rx*-.45+p.y*-.45+rz*.78)};
+  }).sort((a,b)=>a.z-b.z).forEach(pt=>{
+    if(pt.z<-.4)return;
+    ctx.fillStyle=pt.lum>.72?'#d9532f':'#282828';
+    ctx.fillText(CH[Math.floor(pt.lum*(CH.length-1))], pt.x, pt.y);
+  });
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>
