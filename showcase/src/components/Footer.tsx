@@ -73,12 +73,12 @@ export function Footer() {
             <ul className="space-y-2.5 text-[13.5px] text-muted">
               <li>
                 <Link to={`${paths.home}?view=components`} className="hover:text-orange-500 transition-colors">
-                  23 Forensic Bits
+                  {STATS.components} Forensic Bits
                 </Link>
               </li>
               <li>
                 <Link to={`${paths.home}?view=sites`} className="hover:text-orange-500 transition-colors">
-                  7 Archetype Stacks
+                  {STATS.sites} Archetype Stacks
                 </Link>
               </li>
               <li>

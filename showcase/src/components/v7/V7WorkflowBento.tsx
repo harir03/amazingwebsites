@@ -52,7 +52,7 @@ export function V7WorkflowBento() {
                   <td className="py-2.5 text-right pr-2 text-orange-500 font-semibold font-sans">0 sec setup</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 pl-2 font-sans font-medium text-ink">Tactile Tape Banner</td>
+                  <td className="py-2.5 pl-2 font-sans font-medium text-ink">Interactive Tape Spec Selector</td>
                   <td className="py-2.5 text-muted">SweetTape</td>
                   <td className="py-2.5">
                     <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
@@ -155,13 +155,13 @@ export function LiquidGlassNav({ items }: NavProps) {
 
             {/* Satellite Nodes */}
             <div className="absolute top-5 left-10 rounded-full border border-rule bg-surface px-2.5 py-1 text-[11px] font-medium text-ink shadow-xs">
-              Kvant WebGL
+              6G Orbit 3D
             </div>
             <div className="absolute top-5 right-10 rounded-full border border-rule bg-surface px-2.5 py-1 text-[11px] font-medium text-ink shadow-xs">
               Alan Menken
             </div>
             <div className="absolute bottom-5 left-8 rounded-full border border-rule bg-surface px-2.5 py-1 text-[11px] font-medium text-ink shadow-xs">
-              Paperwork
+              Overworld Audio
             </div>
             <div className="absolute bottom-5 right-8 rounded-full border border-rule bg-surface px-2.5 py-1 text-[11px] font-medium text-ink shadow-xs">
               Recursive Glass
@@ -170,7 +170,7 @@ export function LiquidGlassNav({ items }: NavProps) {
 
           <div className="mt-6 pt-4 border-t border-rule/50">
             <span className="text-xs text-muted">
-              7 Production Archetypes · Graph Connected
+              {STATS.sites} Production Archetypes · Graph Connected
             </span>
           </div>
         </div>

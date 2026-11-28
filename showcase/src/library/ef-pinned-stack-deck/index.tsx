@@ -29,7 +29,7 @@ const STACK_CASES = [
     tags: ["Cinematografie", "Motion Graphics", "Stadion Visuals"],
     bg: "#D82234",
     color: "#FFFFFF",
-    img: "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1000&q=80",
+    img: "https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=1000&q=80",
   },
 ];
 

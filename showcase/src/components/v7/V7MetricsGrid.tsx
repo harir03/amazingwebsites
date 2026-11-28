@@ -9,7 +9,7 @@ export function V7MetricsGrid() {
     },
     {
       title: "Precision physics measured down to the exact millisecond timeline",
-      stat: "35",
+      stat: `${STATS.curves}`,
       label: "Measured cubic-bezier curves and spring constants",
     },
     {

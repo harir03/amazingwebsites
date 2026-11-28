@@ -2,9 +2,9 @@ import { useState, useRef } from "react";
 
 const HERO_CASES = [
   { client: "Odido", tag: "Social Content & Reels", img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80", color: "#0038FF" },
-  { client: "Willem II", tag: "Stadium Visuals & Teaser", img: "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=800&q=80", color: "#D82234" },
+  { client: "Willem II", tag: "Stadium Visuals & Teaser", img: "https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=800&q=80", color: "#D82234" },
   { client: "P. van der Niet", tag: "2D Character Animation", img: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80", color: "#FEE897" },
-  { client: "Fontys", tag: "Campus Explainer Series", img: "https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=800&q=80", color: "#FF77CD" },
+  { client: "Fontys", tag: "Campus Explainer Series", img: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=800&q=80", color: "#FF77CD" },
 ];
 
 /**
