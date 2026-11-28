@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Justine Soulié — Visual Designer &amp; Illustrator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Modak&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f4f0ed;
+      --taupe: #8c8080;
+      --ink: #2b2424;
+      --orange: #eb5c1b;
+      --sky: #8aafca;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--paper); color: var(--ink);
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Preloader Veil */
+    .preloader {
+      position: fixed; inset: 0; z-index: 200;
+      background: var(--paper);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out);
+    }
+    .preloader.is-done { opacity: 0; pointer-events: none; transform: scale(1.04); }
+    .preloader__title {
+      font-family: 'Modak', cursive; font-size: clamp(2.4rem, 6vw, 4.4rem);
+      color: var(--orange); letter-spacing: 0.02em; font-weight: 400; margin: 0;
+    }
+
+    /* Header Navigation */
+    .header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      padding: 24px 32px; display: flex; align-items: center; justify-content: space-between;
+      pointer-events: none;
+    }
+    .header > * { pointer-events: auto; }
+
+    .brand-link {
+      font-family: 'Modak', cursive; font-size: 28px; color: var(--ink);
+      text-decoration: none; font-weight: 400; letter-spacing: 0.01em; cursor: pointer;
+    }
+
+    .nav-tabs {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(244, 240, 237, 0.78); backdrop-filter: blur(12px);
+      padding: 6px; border-radius: 999px; border: 1px solid rgba(140, 128, 128, 0.22);
+    }
+    .nav-btn {
+      padding: 8px 18px; border-radius: 999px; border: none; background: transparent;
+      color: var(--taupe); font-weight: 600; font-size: 13px; cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .nav-btn.is-active { background: var(--orange); color: #fff; }
+
+    /* Zig-zag Thunder Divider */
+    .thunder-divider {
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      z-index: 45; pointer-events: none;
+    }
+    .thunder-path {
+      stroke-dasharray: 340; stroke-dashoffset: 340;
+      animation: drawThunder 2.4s var(--ease-out) infinite alternate;
+    }
+    @keyframes drawThunder {
+      0% { stroke-dashoffset: 340; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    /* Views Container */
+    .view-layer {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      transition: opacity 0.6s var(--ease-out), clip-path 0.8s var(--ease-out);
+    }
+
+    /* 1. CURVED PAPER WEBGL CAROUSEL VIEW */
+    #glCarousel {
+      width: 100%; height: 100%; display: block; cursor: grab;
+    }
+    #glCarousel:active { cursor: grabbing; }
+
+    .work-hud {
+      position: fixed; bottom: 26px; left: 32px; right: 32px; z-index: 40;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+      pointer-events: none;
+    }
+    .work-hud > * { pointer-events: auto; }
+    .work-title {
+      font-family: 'Modak', cursive; font-size: clamp(2.2rem, 5vw, 4.2rem);
+      font-weight: 400; line-height: 0.92; margin: 0; color: var(--ink);
+    }
+    .work-dots {
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .work-chip {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(140,128,128,0.28);
+      background: rgba(255,255,255,0.65); backdrop-filter: blur(8px);
+      font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s ease;
+    }
+    .work-chip.is-active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+    /* 2. ABOUT 4-WEATHER INTERACTIVE VIEW (with Circular Organic Wipe) */
+    .about-view {
+      background: var(--sky);
+      clip-path: circle(0% at 88% 42px);
+      pointer-events: none;
+      z-index: 48;
+    }
+    .about-view.is-open {
+      clip-path: circle(150% at 88% 42px);
+      pointer-events: auto;
+    }
+    #weatherCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    }
+    .weather-controls {
+      position: relative; z-index: 10; height: 100%;
+      padding: 120px 36px 40px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      pointer-events: none;
+    }
+    .weather-controls > * { pointer-events: auto; }
+    .weather-card {
+      max-width: 520px; padding: 28px; border-radius: 26px;
+      background: rgba(244, 240, 237, 0.88); backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(43, 36, 36, 0.12);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.14);
+      color: var(--ink);
+    }
+    .weather-pills {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px;
+    }
+    .weather-btn {
+      padding: 8px 16px; border-radius: 999px; border: 1.5px solid rgba(43,36,36,0.2);
+      background: #fff; font-weight: 600; font-size: 13px; cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .weather-btn.is-active, .weather-btn:hover {
+      background: var(--orange); border-color: var(--orange); color: #fff; transform: translateY(-2px);
+    }
+
+    /* Project Detail Case Drawer */
+    .case-drawer {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(43, 36, 36, 0.55); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    .case-drawer.is-open { display: flex; }
+
+    @media (max-width: 768px) {
+      .thunder-divider { display: none; }
+      .header { padding: 16px; }
+      .work-hud { left: 16px; right: 16px; bottom: 16px; flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="preloader" id="preloader">
+    <h1 class="preloader__title">Justine Soulié</h1>
+    <div style="font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:var(--taupe);">Unfolding Paper Sketchbook...</div>
+  </div>
+
+  <header class="header">
+    <a class="brand-link" id="homeLink">justine soulié</a>
+    <nav class="nav-tabs" aria-label="View Mode">
+      <button class="nav-btn is-active" id="tabWork">Works (8)</button>
+      <button class="nav-btn" id="tabAbout">Weather World</button>
+    </nav>
+    <div style="font-size:12px;font-weight:600;color:var(--taupe);" class="hidden sm:block">Paris · Illustration &amp; WebGL</div>
+  </header>
+
+  <svg class="thunder-divider" width="240" height="10" viewBox="0 0 311 6" fill="none">
+    <path class="thunder-path" d="M0 1H155.026L144.122 5H311" stroke="#eb5c1b" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+
+  <!-- 1. CURVED PAPER CAROUSEL -->
+  <main class="view-layer">
+    <canvas id="glCarousel"></canvas>
+
+    <div class="work-hud">
+      <div>
+        <div style="font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--taupe);" id="activeWorkCat">SELECTED WORK · 01 / 08</div>
+        <h2 class="work-title" id="activeWorkTitle">Hermès</h2>
+      </div>
+      <div class="work-dots" id="workDots"></div>
+    </div>
+  </main>
+
+  <!-- 2. INTERACTIVE 4-WEATHER ABOUT SCENE -->
+  <section class="view-layer about-view" id="aboutView" aria-label="About and Interactive Weather">
+    <canvas id="weatherCanvas"></canvas>
+    <div class="weather-controls">
+      <div class="weather-card">
+        <span style="font-size:11px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--orange);">Interactive Sketchbook World</span>
+        <h2 style="font-family:'Modak',cursive;font-size:40px;font-weight:400;margin:4px 0 8px;color:var(--ink);">Choose today's sky</h2>
+        <p style="font-size:14px;line-height:1.6;margin:0;color:#4a4040;">
+          French visual designer &amp; illustrator blending tactile paper grains, character silhouettes, and atmospheric WebGL micro-worlds. Switch seasons below:
+        </p>
+        <div class="weather-pills">
+          <button class="weather-btn is-active" data-weather="day">☀ Day Sunbeams</button>
+          <button class="weather-btn" data-weather="night">☾ Night Fireflies</button>
+          <button class="weather-btn" data-weather="rainbow">🌈 Rainbow Sparkles</button>
+          <button class="weather-btn" data-weather="rain">🌧 Raindrops</button>
+        </div>
+      </div>
+
+      <div style="align-self:flex-end;background:rgba(244,240,237,0.88);padding:12px 20px;border-radius:999px;font-size:12px;font-weight:600;">
+        bonjour@justinesoulie.fr · Open for commissions
+      </div>
+    </div>
+  </section>
+
+  <!-- Case Detail Drawer -->
+  <div class="case-drawer" id="caseDrawer" role="dialog" aria-modal="true">
+    <div style="background:var(--paper);border-radius:28px;max-width:640px;width:100%;overflow:hidden;border:2px solid var(--ink);">
+      <img id="drawerImg" src="" alt="" style="width:100%;height:300px;object-fit:cover;display:block;" />
+      <div style="padding:28px;">
+        <div id="drawerMeta" style="font-size:11px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--orange);margin-bottom:6px;"></div>
+        <h3 id="drawerTitle" style="font-family:'Modak',cursive;font-size:42px;font-weight:400;margin:0 0 10px;"></h3>
+        <p id="drawerDesc" style="font-size:14px;line-height:1.65;margin:0 0 20px;color:#4a4040;"></p>
+        <button id="closeDrawerBtn" style="padding:10px 22px;border-radius:999px;border:none;background:var(--ink);color:var(--paper);font-weight:600;cursor:pointer;">Back to Carousel ✕</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://esm.sh/three@0.170.0';
+
+    const WORKS = [
+      { title: "Hermès", cat: "Maison Commission · Illustration", accent: "#eb5c1b", img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=700&auto=format&fit=crop", desc: "Bespoke paper-cut fantasy clouds and floating hot-air illustration sequence crafted with tactile paper normal mapping." },
+      { title: "extra", cat: "Identity & WebGL Print", accent: "#8aafca", img: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=700&auto=format&fit=crop", desc: "Editorial print system reimagined for web with elastic fold physics and watercolor paper displacement." },
+      { title: "typography", cat: "Display Type Specimens", accent: "#d97757", img: "https://images.unsplash.com/photo-1547891654-e66ed7ebb968?q=80&w=700&auto=format&fit=crop", desc: "Playful balloon serif specimen explorer combining Modak display rhythms and interactive cursor poke shading." },
+      { title: "miscellaneous", cat: "Sketchbook Archive", accent: "#a393bf", img: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=700&auto=format&fit=crop", desc: "Curated anthology of risograph posters, character studies, and tactile zine experiments." },
+      { title: "M - Lettre Infinie", cat: "Interactive Zine", accent: "#e88d67", img: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=700&auto=format&fit=crop", desc: "Infinite folding editorial letter featuring page corner curl shaders and warm off-white cellulose textures." },
+      { title: "Ponpon Mania", cat: "Character Campaign", accent: "#f28482", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=700&auto=format&fit=crop", desc: "Cheerful mascot universe with spring-bouncing silhouettes and storybook color grading." },
+      { title: "Pop Art Car", cat: "Editorial Series", accent: "#6d9dc5", img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=700&auto=format&fit=crop", desc: "Bold silkscreen automotive illustration series blending graphic geometry with textured shading." },
+      { title: "House of Frog", cat: "Interactive Walking Rig", accent: "#6b9080", img: "https://images.unsplash.com/photo-1515405295579-ba7b45403062?q=80&w=700&auto=format&fit=crop", desc: "Scroll-synchronized character walking rig with stepped foot-lift curves and playful woodland scenery." },
+    ];
+
+    setTimeout(() => document.getElementById('preloader').classList.add('is-done'), 650);
+
+    // Procedural Paper Normal Texture (Cellulose Fibers)
+    function makePaperNormalTexture() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      const imgData = ctx.createImageData(256, 256);
+      for (let i = 0; i < imgData.data.length; i += 4) {
+        const n = 120 + (Math.random() - 0.5) * 48;
+        imgData.data[i] = n;
+        imgData.data[i + 1] = n;
+        imgData.data[i + 2] = 240;
+        imgData.data[i + 3] = 255;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function makePaperCardTexture(w, i) {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 680;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = w.accent;
+      ctx.fillRect(0, 0, 512, 680);
+      // Illustrated shapes
+      ctx.fillStyle = '#f4f0ed';
+      ctx.beginPath(); ctx.arc(256, 280, 145, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2b2424';
+      ctx.font = '400 54px Modak, cursive';
+      ctx.textAlign = 'center';
+      ctx.fillText(w.title, 256, 560);
+      ctx.font = '600 18px Inter, sans-serif';
+      ctx.fillStyle = 'rgba(244,240,237,0.85)';
+      ctx.fillText(`0${i + 1} · ${w.cat.toUpperCase()}`, 256, 610);
+
+      const tex = new THREE.CanvasTexture(c);
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => {
+        ctx.drawImage(im, 0, 0, 512, 680);
+        ctx.fillStyle = 'rgba(43,36,36,0.34)';
+        ctx.fillRect(0, 490, 512, 190);
+        ctx.fillStyle = '#f4f0ed';
+        ctx.font = '400 50px Modak, cursive';
+        ctx.textAlign = 'center';
+        ctx.fillText(w.title, 256, 575);
+        tex.needsUpdate = true;
+      };
+      im.src = w.img;
+      return tex;
+    }
+
+    // Build Work Dots
+    const workDots = document.getElementById('workDots');
+    let targetScrollX = 0, currentScrollX = 0, scrollVel = 0;
+    WORKS.forEach((w, i) => {
+      const b = document.createElement('button');
+      b.className = 'work-chip' + (i === 0 ? ' is-active' : '');
+      b.textContent = w.title;
+      b.addEventListener('click', () => { targetScrollX = i; });
+      workDots.appendChild(b);
+    });
+
+    // Three.js WebGL Carousel with Verbatim Justine Soulié Vertex/Fragment Parabola + Paper Shader
+    const canvas = document.getElementById('glCarousel');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor('#f4f0ed', 1);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 50);
+    camera.position.set(0, 0, 8.2);
+
+    const paperNormal = makePaperNormalTexture();
+
+    const vs = `
+      #define PI 3.1415926538
+      uniform float uVelocityAbs;
+      uniform float uIndex;
+      uniform float uBump;
+      uniform float uHover;
+      uniform vec2 uHit;
+      varying vec2 vUv;
+      float cmap(float v, float a, float b, float c, float d) { return c + (clamp((v-a)/(b-a),0.0,1.0))*(d-c); }
+      float parabola(float x) { return pow(4.0 * x * (1.0 - x), 1.0); }
+      void main() {
+        vUv = uv;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vec4 clip = projectionMatrix * mv;
+        vec3 ndc = clip.xyz / clip.w;
+        vec3 newPos = position;
+        newPos.z += parabola(cmap(ndc.x, -1.0, 1.0, 0.0, 1.0)) * 0.55 * uBump;
+        newPos.z += max(abs(uVelocityAbs) * -0.55, -0.18) * uBump;
+        newPos.z -= sin(uv.y * 8.0 + uIndex) * 0.015 * uBump;
+        float dist = cmap(distance(uv - 0.5, uHit), 0.0, 0.35, 1.0, 0.0) * uHover;
+        newPos.z -= dist * 0.1;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(newPos, 1.0);
+      }
+    `;
+
+    const fs = `
+      precision highp float;
+      uniform sampler2D uMap;
+      uniform sampler2D uNormal;
+      uniform float uHover;
+      uniform vec2 uHit;
+      varying vec2 vUv;
+      void main() {
+        vec3 norm = texture2D(uNormal, vUv * 2.0).rgb;
+        float dist = clamp(1.0 - distance(vUv - 0.5, uHit) / 0.35, 0.0, 1.0) * uHover;
+        vec2 displacedUv = vUv - norm.g * 0.006 + dist * 0.012 * norm.g;
+        vec4 tex = texture2D(uMap, clamp(displacedUv, 0.0, 1.0));
+        // Subtle tactile cellulose paper screen blend
+        tex.rgb = mix(tex.rgb, 1.0 - (1.0 - tex.rgb) * (1.0 - norm.rgb), 0.14);
+        // Rounded card border AA
+        vec2 edge = smoothstep(0.0, 0.015, vUv) * smoothstep(0.0, 0.015, 1.0 - vUv);
+        gl_FragColor = vec4(tex.rgb, tex.a * edge.x * edge.y);
+      }
+    `;
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    const cardMeshes = WORKS.map((w, idx) => {
+      const geo = new THREE.PlaneGeometry(2.35, 3.1, 24, 32);
+      const mat = new THREE.ShaderMaterial({
+        vertexShader: vs,
+        fragmentShader: fs,
+        transparent: true,
+        uniforms: {
+          uMap: { value: makePaperCardTexture(w, idx) },
+          uNormal: { value: paperNormal },
+          uVelocityAbs: { value: 0 },
+          uIndex: { value: idx },
+          uBump: { value: 1 },
+          uHover: { value: 0 },
+          uHit: { value: new THREE.Vector2(0, 0) }
+        }
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.userData = { idx, work: w, hoverVal: 0 };
+      group.add(mesh);
+      return mesh;
+    });
+
+    const ray = new THREE.Raycaster();
+    const ptrNdc = new THREE.Vector2(-9, -9);
+    let hoveredCard = -1, dragStart = null, moved = false;
+
+    window.addEventListener('wheel', (e) => {
+      if (document.getElementById('aboutView').classList.contains('is-open')) return;
+      targetScrollX += e.deltaY * 0.0028;
+    }, { passive: true });
+
+    canvas.addEventListener('pointerdown', (e) => { dragStart = e.clientX; moved = false; });
+    window.addEventListener('pointermove', (e) => {
+      ptrNdc.x = (e.clientX / window.innerWidth) * 2 - 1;
+      ptrNdc.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      if (dragStart !== null) {
+        const dx = e.clientX - dragStart;
+        if (Math.abs(dx) > 4) moved = true;
+        dragStart = e.clientX;
+        targetScrollX -= dx * 0.0045;
+      }
+    });
+    window.addEventListener('pointerup', () => { dragStart = null; });
+
+    canvas.addEventListener('click', () => {
+      if (moved || hoveredCard < 0) return;
+      const w = WORKS[hoveredCard];
+      document.getElementById('drawerImg').src = w.img;
+      document.getElementById('drawerMeta').textContent = w.cat;
+      document.getElementById('drawerTitle').textContent = w.title;
+      document.getElementById('drawerDesc').textContent = w.desc;
+      document.getElementById('caseDrawer').classList.add('is-open');
+    });
+    document.getElementById('closeDrawerBtn').addEventListener('click', () => document.getElementById('caseDrawer').classList.remove('is-open'));
+
+    // ---------------------------------------------------------
+    // 4-WEATHER INTERACTIVE ABOUT SCENE (day / night / rainbow / rain)
+    // ---------------------------------------------------------
+    let weatherMode = 'day';
+    const wCanvas = document.getElementById('weatherCanvas');
+    const wCtx = wCanvas.getContext('2d');
+    const particles = Array.from({ length: 75 }, () => ({
+      x: Math.random(), y: Math.random(), s: 0.4 + Math.random() * 1.4, phase: Math.random() * 6.28
+    }));
+
+    document.querySelectorAll('.weather-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        weatherMode = btn.dataset.weather;
+        document.querySelectorAll('.weather-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+      });
+    });
+
+    const aboutView = document.getElementById('aboutView');
+    const tabWork = document.getElementById('tabWork');
+    const tabAbout = document.getElementById('tabAbout');
+    const setAboutOpen = (open) => {
+      aboutView.classList.toggle('is-open', open);
+      tabWork.classList.toggle('is-active', !open);
+      tabAbout.classList.toggle('is-active', open);
+    };
+    tabWork.addEventListener('click', () => setAboutOpen(false));
+    tabAbout.addEventListener('click', () => setAboutOpen(true));
+    document.getElementById('homeLink').addEventListener('click', () => setAboutOpen(false));
+
+    function resize() {
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      wCanvas.width = window.innerWidth;
+      wCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function drawWeather(t) {
+      const w = wCanvas.width, h = wCanvas.height;
+      if (weatherMode === 'night') {
+        const g = wCtx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#312e81');
+        wCtx.fillStyle = g; wCtx.fillRect(0, 0, w, h);
+      } else if (weatherMode === 'rainbow') {
+        const g = wCtx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, '#eda8b0'); g.addColorStop(0.5, '#fee4c7'); g.addColorStop(1, '#fce6e6');
+        wCtx.fillStyle = g; wCtx.fillRect(0, 0, w, h);
+        const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3'];
+        colors.forEach((c, idx) => {
+          wCtx.strokeStyle = c; wCtx.lineWidth = 22;
+          wCtx.beginPath(); wCtx.arc(w * 0.65, h * 0.78, 220 + idx * 24, Math.PI, 0); wCtx.stroke();
+        });
+      } else if (weatherMode === 'rain') {
+        const g = wCtx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#475569'); g.addColorStop(1, '#94a3b8');
+        wCtx.fillStyle = g; wCtx.fillRect(0, 0, w, h);
+      } else {
+        const g = wCtx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#8aafca'); g.addColorStop(1, '#f4f0ed');
+        wCtx.fillStyle = g; wCtx.fillRect(0, 0, w, h);
+        wCtx.fillStyle = '#facc15';
+        wCtx.beginPath(); wCtx.arc(w * 0.75, h * 0.28, 72 + Math.sin(t * 2) * 4, 0, Math.PI * 2); wCtx.fill();
+      }
+
+      // Animated Weather Particles
+      particles.forEach((p) => {
+        if (weatherMode === 'rain') {
+          p.y = (p.y + 0.018 * p.s) % 1;
+          wCtx.strokeStyle = 'rgba(255,255,255,0.55)'; wCtx.lineWidth = 2;
+          wCtx.beginPath(); wCtx.moveTo(p.x * w, p.y * h); wCtx.lineTo(p.x * w - 4, p.y * h + 18 * p.s); wCtx.stroke();
+        } else if (weatherMode === 'night') {
+          const x = (p.x + Math.sin(t + p.phase) * 0.02) * w;
+          const y = (p.y + Math.cos(t * 0.8 + p.phase) * 0.02) * h;
+          wCtx.fillStyle = `rgba(253, 224, 71, ${0.4 + 0.5 * Math.sin(t * 3 + p.phase)})`;
+          wCtx.beginPath(); wCtx.arc(x, y, 4 * p.s, 0, Math.PI * 2); wCtx.fill();
+        } else if (weatherMode === 'rainbow') {
+          const x = p.x * w, y = ((p.y + Math.sin(t + p.phase) * 0.01)) * h;
+          wCtx.fillStyle = `rgba(255,255,255,${0.5 + 0.5 * Math.sin(t * 4 + p.phase)})`;
+          wCtx.fillRect(x, y, 5 * p.s, 5 * p.s);
+        } else {
+          const x = (p.x + t * 0.01 * p.s) % 1 * w;
+          const y = (p.y * 0.45 + 0.08) * h;
+          wCtx.fillStyle = 'rgba(255,255,255,0.28)';
+          wCtx.beginPath(); wCtx.arc(x, y, 22 * p.s, 0, Math.PI * 2); wCtx.fill();
+        }
+      });
+    }
+
+    let lastActiveIdx = 0;
+    function tick(now) {
+      const t = now / 1000;
+      const prev = currentScrollX;
+      currentScrollX += (targetScrollX - currentScrollX) * 0.1;
+      scrollVel += ((currentScrollX - prev) * 14 - scrollVel) * 0.18;
+
+      const count = cardMeshes.length;
+      const spacing = 2.85;
+      const totalSpan = count * spacing;
+
+      ray.setFromCamera(ptrNdc, camera);
+      const hits = ray.intersectObjects(cardMeshes);
+      hoveredCard = hits.length ? hits[0].object.userData.idx : -1;
+      const hitUv = hits.length && hits[0].uv ? hits[0].uv : null;
+
+      let closestIdx = 0, bestDist = 999;
+      cardMeshes.forEach((m, i) => {
+        let rel = (i - currentScrollX) * spacing;
+        rel = ((rel + totalSpan / 2) % totalSpan + totalSpan) % totalSpan - totalSpan / 2;
+        m.position.set(rel, Math.sin(t * 0.9 + i) * 0.04, 0);
+
+        if (Math.abs(rel) < bestDist) { bestDist = Math.abs(rel); closestIdx = i; }
+
+        const isH = i === hoveredCard;
+        m.userData.hoverVal += ((isH ? 1 : 0) - m.userData.hoverVal) * 0.14;
+        m.material.uniforms.uVelocityAbs.value = Math.abs(scrollVel);
+        m.material.uniforms.uHover.value = m.userData.hoverVal;
+        if (isH && hitUv) m.material.uniforms.uHit.value.set(hitUv.x - 0.5, hitUv.y - 0.5);
+      });
+
+      if (closestIdx !== lastActiveIdx) {
+        lastActiveIdx = closestIdx;
+        const w = WORKS[closestIdx];
+        document.getElementById('activeWorkCat').textContent = `${w.cat.toUpperCase()} · 0${closestIdx + 1} / 08`;
+        document.getElementById('activeWorkTitle').textContent = w.title;
+        [...workDots.children].forEach((b, idx) => b.classList.toggle('is-active', idx === closestIdx));
+      }
+
+      renderer.render(scene, camera);
+      if (aboutView.classList.contains('is-open')) drawWeather(t);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

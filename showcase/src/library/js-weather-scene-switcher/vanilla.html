@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>4-Weather Scene Switcher — Justine Soulié</title>
+<style>
+  body { margin:0; overflow:hidden; font-family:system-ui,sans-serif; }
+  canvas { width:100vw; height:100vh; display:block; }
+  .bar { position:fixed; top:20px; left:20px; background:rgba(244,240,237,.9); padding:14px 18px; border-radius:18px; }
+  button { margin-right:6px; padding:6px 12px; border-radius:999px; border:1px solid #ccc; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button onclick="m='day'">Day</button>
+  <button onclick="m='night'">Night</button>
+  <button onclick="m='rainbow'">Rainbow</button>
+  <button onclick="m='rain'">Rain</button>
+</div>
+<canvas id="c"></canvas>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+let m='day'; const p=Array.from({length:48},()=>({x:Math.random(),y:Math.random(),s:.5+Math.random()}));
+function draw(){
+  c.width=innerWidth; c.height=innerHeight;
+  ctx.fillStyle=m==='night'?'#1e1b4b':m==='rain'?'#64748b':m==='rainbow'?'#fde68a':'#8aafca';
+  ctx.fillRect(0,0,c.width,c.height);
+  p.forEach(o=>{
+    if(m==='rain'){ o.y=(o.y+.02)%1; ctx.fillStyle='#fff'; ctx.fillRect(o.x*c.width,o.y*c.height,2,14); }
+    else { ctx.fillStyle='rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(o.x*c.width,o.y*c.height,5*o.s,0,7); ctx.fill(); }
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
