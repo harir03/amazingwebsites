@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guillaume Zhu — Art Director &amp; Creative Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --color-cream: #f5e7df;
+      --color-cream-rgba: rgba(245, 231, 223, 0.9);
+      --color-cream-light: #faf1ec;
+      --color-dark: #1f1d1d;
+      --color-black: #0f0e0e;
+      --color-amber: #f6c177;
+      --color-violet: #9b7cff;
+      --color-coral: #ff6b4a;
+      --ease-gz: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-display: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--color-cream);
+      color: var(--color-dark);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    ::selection {
+      background: var(--color-coral);
+      color: var(--color-cream);
+    }
+
+    /* Preloader Canvas Overlay */
+    .home-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      pointer-events: all;
+      transition: opacity 0.45s var(--ease-gz);
+    }
+    .home-loader.is-done {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .home-loader__canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Fixed Frosted Capsule Header */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 400;
+      padding: 28px 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .site-header__brand,
+    .site-header__nav,
+    .site-header__utils {
+      pointer-events: auto;
+    }
+    .site-header__brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(245, 231, 223, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(31, 29, 29, 0.08);
+      color: var(--color-dark);
+      text-decoration: none;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+      transition: transform 0.35s var(--ease-gz);
+    }
+    .site-header__brand:hover { transform: scale(1.03); }
+
+    .site-header__nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 6px;
+      border-radius: 999px;
+      background: rgba(245, 231, 223, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(31, 29, 29, 0.08);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+    }
+    .site-header__link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-dark);
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+      transition: background 0.25s ease, color 0.25s ease;
+      cursor: pointer;
+    }
+    .site-header__link:hover,
+    .site-header__link.is-active {
+      background: var(--color-dark);
+      color: var(--color-cream);
+    }
+
+    /* Left Fixed Scroll Progress Indicator */
+    .scroll-indicator {
+      position: fixed;
+      left: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 350;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      pointer-events: auto;
+    }
+    .scroll-indicator__item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      padding: 2px 0;
+      cursor: pointer;
+      color: inherit;
+    }
+    .scroll-indicator__bar {
+      width: 14px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      opacity: 0.28;
+      transition: width 0.35s var(--ease-gz), opacity 0.3s ease;
+    }
+    .scroll-indicator__item.is-active .scroll-indicator__bar {
+      width: 28px;
+      opacity: 1;
+      background: var(--color-coral);
+    }
+    .scroll-indicator__label {
+      font-family: var(--font-display);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 0.25s ease, transform 0.3s var(--ease-gz);
+      pointer-events: none;
+      mix-blend-mode: difference;
+      color: #fff;
+    }
+    .scroll-indicator__item:hover .scroll-indicator__label,
+    .scroll-indicator__item.is-active .scroll-indicator__label {
+      opacity: 0.85;
+      transform: translateX(0);
+    }
+
+    /* 1. HERO SECTION (3D Metallic + Chromatic Ripple) */
+    .hero-three {
+      position: relative;
+      height: 280vh;
+      background: var(--color-cream);
+    }
+    .hero-three__sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-three__frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #2b2740 0%, #1c1a24 55%, #121015 100%);
+      box-shadow: 0 24px 80px rgba(31, 29, 29, 0.14);
+      transform-origin: center center;
+      cursor: crosshair;
+      will-change: transform, border-radius;
+    }
+    #heroCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .hero-three__texts {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 96px 40px 44px;
+      color: var(--color-cream);
+    }
+    .hero-three__slide {
+      position: absolute;
+      bottom: 48px;
+      left: 44px;
+      right: 44px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.45s var(--ease-gz), transform 0.55s var(--ease-gz);
+    }
+    .hero-three__slide.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .hero-three__title {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 5.2vw, 5.4rem);
+      font-weight: 700;
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+      margin: 0;
+    }
+    .hero-three__sub {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: rgba(245, 231, 223, 0.68);
+      text-align: right;
+    }
+    .hero-three__hint {
+      position: absolute;
+      top: 96px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: rgba(245, 231, 223, 0.55);
+      pointer-events: none;
+    }
+
+    /* 2. MANIFESTO HORIZONTAL MARQUEE */
+    .manifesto {
+      position: relative;
+      height: 260vh;
+      background: var(--color-dark);
+    }
+    .manifesto__pin {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      background: var(--color-cream);
+      display: flex;
+      align-items: center;
+      transform-origin: top center;
+      will-change: transform, border-radius;
+    }
+    .manifesto__track {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      padding-left: 14vw;
+      padding-right: 18vw;
+      will-change: transform;
+    }
+    .manifesto__line {
+      font-family: var(--font-display);
+      font-size: clamp(3.6rem, 10vw, 10.2rem);
+      font-weight: 600;
+      letter-spacing: -0.045em;
+      color: var(--color-dark);
+      line-height: 1;
+    }
+    .manifesto__line em {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--color-coral);
+    }
+    .m-letter {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    /* 3. TRAJECTORY & SCROLL TEXT DISTORTION */
+    .trajectory {
+      position: relative;
+      background: var(--color-dark);
+      color: var(--color-cream);
+      transition: background-color 0.6s ease, color 0.6s ease;
+    }
+    .trajectory__intro {
+      min-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 24px;
+      text-align: center;
+    }
+    .trajectory__title {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 8vw, 7.5rem);
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.25em;
+    }
+    .t-letter {
+      display: inline-block;
+      transition: transform 0.6s var(--ease-gz), opacity 0.5s ease, font-weight 0.5s ease;
+    }
+    .trajectory-sentences {
+      position: relative;
+      height: 520vh;
+    }
+    .trajectory-sentences__pin {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.55s var(--ease-gz), color 0.55s var(--ease-gz);
+    }
+    .trajectory-sentences__pin.is-cream {
+      background: var(--color-cream);
+      color: var(--color-dark);
+    }
+    .trajectory__split-curtain {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--color-dark);
+      z-index: 2;
+      pointer-events: none;
+      will-change: width;
+    }
+    .trajectory__split-curtain--left { left: 0; }
+    .trajectory__split-curtain--right { right: 0; }
+    .trajectory__webgl-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s var(--ease-gz);
+    }
+    .trajectory__webgl-stage.is-active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #distortionCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .trajectory-stage__word {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 0 24px;
+      max-width: 1200px;
+      user-select: none;
+    }
+    .trajectory__eyebrow {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      opacity: 0.65;
+      margin-bottom: 14px;
+      font-weight: 500;
+    }
+    .trajectory__headline {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 7.6vw, 7.4rem);
+      font-weight: 700;
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      margin: 0;
+      transition: color 0.35s ease, -webkit-text-stroke-color 0.35s ease;
+    }
+    .trajectory__headline.is-bridged {
+      cursor: pointer;
+      color: transparent;
+      -webkit-text-stroke: 1.5px var(--color-cream);
+      mix-blend-mode: difference;
+    }
+    .trajectory__headline.is-bridged:hover {
+      color: var(--color-cream);
+    }
+
+    /* 4. RADIAL TOOLKIT WHEEL */
+    .toolkit {
+      position: relative;
+      height: 400vh;
+      background: var(--color-dark);
+      color: var(--color-cream);
+    }
+    .toolkit__pin {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      perspective: 1400px;
+    }
+    .toolkit__header {
+      position: relative;
+      z-index: 20;
+      text-align: center;
+      pointer-events: none;
+      margin-bottom: 24px;
+    }
+    .toolkit__badge {
+      display: inline-block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 231, 223, 0.2);
+      color: var(--color-amber);
+      margin-bottom: 12px;
+    }
+    .toolkit__heading {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4.4vw, 4rem);
+      margin: 0;
+      letter-spacing: -0.03em;
+    }
+    .toolkit__wheel-wrap {
+      position: relative;
+      width: min(620px, 88vw);
+      height: min(420px, 52vh);
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .toolkit__side {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .toolkit__side--back {
+      transform: rotateY(180deg);
+    }
+    .toolkit__card {
+      position: absolute;
+      width: 112px;
+      height: 138px;
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.03) 100%);
+      border: 1px solid rgba(245, 231, 223, 0.16);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .toolkit__card:hover {
+      border-color: var(--color-amber);
+      box-shadow: 0 24px 60px rgba(246, 193, 119, 0.2);
+    }
+    .toolkit__card-name {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .toolkit__card-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: rgba(245, 231, 223, 0.52);
+    }
+    .toolkit__reveal-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--color-cream);
+      clip-path: circle(0% at 50% 50%);
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* 5. MATTER.JS PHYSICS PROJECTS */
+    .projects {
+      position: relative;
+      min-height: 130vh;
+      background: var(--color-cream);
+      color: var(--color-dark);
+      padding: 130px 44px 120px;
+      z-index: 40;
+    }
+    .projects__header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(31, 29, 29, 0.14);
+      padding-bottom: 24px;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .projects__label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: rgba(31, 29, 29, 0.56);
+    }
+    .projects__title {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3vw, 2.4rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin: 0;
+    }
+    .project-row {
+      position: relative;
+      border-bottom: 1px solid rgba(31, 29, 29, 0.12);
+      padding: 28px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      cursor: pointer;
+    }
+    .project-row__letters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      position: relative;
+    }
+    .p-char {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 5.2vw, 5.1rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease;
+      will-change: transform;
+    }
+    .p-char.is-space {
+      width: 0.28em;
+    }
+    .p-char:hover {
+      color: var(--color-coral);
+      z-index: 20;
+    }
+    .p-char__thumb {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 112px;
+      height: 140px;
+      border-radius: 12px;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.4) rotate(-8deg);
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.28);
+      transition: opacity 0.28s ease, transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 50;
+      border: 2px solid var(--color-cream);
+    }
+    .p-char:hover .p-char__thumb {
+      opacity: 1;
+      transform: translate(-50%, -62%) scale(1) rotate(5deg);
+    }
+    .p-char__thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .project-row__meta {
+      text-align: right;
+      font-size: 13px;
+      color: rgba(31, 29, 29, 0.62);
+      flex-shrink: 0;
+    }
+    .project-row__meta strong {
+      display: block;
+      color: var(--color-dark);
+      font-weight: 600;
+    }
+
+    /* 6. WAVY SVG PATH TEXT & CIRCLE CLIP FOOTER */
+    .next-section {
+      position: relative;
+      height: 280vh;
+      background: var(--color-cream);
+      overflow-x: clip;
+    }
+    .next-section__pin {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .next-svg {
+      width: 100%;
+      height: auto;
+      max-height: 60vh;
+      overflow: visible;
+    }
+    .next-svg text {
+      font-family: var(--font-display);
+      font-size: 64px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .next-footer {
+      position: absolute;
+      inset: 0;
+      background: var(--color-dark);
+      color: var(--color-cream);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 110px 44px 44px;
+      clip-path: circle(0% at 50% 50%);
+      will-change: clip-path;
+      z-index: 20;
+    }
+    .next-footer__cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 6.2vw, 6.4rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--color-cream);
+      text-decoration: none;
+      line-height: 0.96;
+      cursor: pointer;
+    }
+    .next-footer__cta span.arrow {
+      display: inline-flex;
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--color-amber), var(--color-coral));
+      color: var(--color-dark);
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      transition: transform 0.35s var(--ease-gz);
+    }
+    .next-footer__cta:hover span.arrow {
+      transform: scale(1.1) rotate(12deg);
+    }
+
+    /* Project Case Study Drawer Modal */
+    .case-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 800;
+      background: rgba(15, 14, 14, 0.72);
+      backdrop-filter: blur(14px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .case-modal.is-open { display: flex; }
+    .case-modal__card {
+      background: var(--color-cream);
+      color: var(--color-dark);
+      max-width: 720px;
+      width: 100%;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.45);
+      animation: modalPop 0.45s var(--ease-gz);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(24px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 768px) {
+      .site-header { padding: 16px; }
+      .scroll-indicator { display: none; }
+      .hero-three__slide { left: 20px; right: 20px; bottom: 24px; flex-direction: column; align-items: flex-start; gap: 10px; }
+      .hero-three__sub { text-align: left; }
+      .projects { padding: 90px 20px; }
+      .project-row { flex-direction: column; align-items: flex-start; }
+      .project-row__meta { text-align: left; }
+      .next-footer { padding: 90px 20px 28px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .home-loader { display: none !important; }
+      * { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Preloader Canvas (Exact GLSL getNoisyReveal) -->
+  <div class="home-loader" id="homeLoader">
+    <canvas class="home-loader__canvas" id="loaderCanvas"></canvas>
+  </div>
+
+  <!-- Fixed Capsule Navigation -->
+  <header class="site-header">
+    <a href="#hero" class="site-header__brand">
+      <svg width="20" height="20" viewBox="0 0 96 100" fill="none" aria-hidden="true">
+        <path d="M48 6C24 6 8 22 8 49C8 74 26 94 49 94C72 94 88 78 88 53H51V67H71C68 76 60 81 49 81C33 81 22 68 22 49C22 30 33 19 48 19C61 19 71 27 74 37L87 33C82 17 67 6 48 6Z" fill="currentColor"/>
+      </svg>
+      <span>guillaume.zhu</span>
+    </a>
+
+    <nav class="site-header__nav" aria-label="Primary Navigation">
+      <a class="site-header__link is-active" href="#hero">Hero</a>
+      <a class="site-header__link" href="#trajectory">Journey</a>
+      <a class="site-header__link" href="#toolkit">Toolkit</a>
+      <a class="site-header__link" href="#projects">Projects</a>
+      <a class="site-header__link" href="#next">Next</a>
+    </nav>
+
+    <button id="replayLoaderBtn" class="site-header__brand" style="cursor:pointer; border:none;">
+      Replay Wipe
+    </button>
+  </header>
+
+  <!-- Left Scroll Indicator -->
+  <aside class="scroll-indicator" aria-label="Section Progress">
+    <button class="scroll-indicator__item is-active" data-jump="#hero">
+      <span class="scroll-indicator__bar"></span>
+      <span class="scroll-indicator__label">01 Hero</span>
+    </button>
+    <button class="scroll-indicator__item" data-jump="#manifesto">
+      <span class="scroll-indicator__bar"></span>
+      <span class="scroll-indicator__label">02 Manifesto</span>
+    </button>
+    <button class="scroll-indicator__item" data-jump="#trajectory">
+      <span class="scroll-indicator__bar"></span>
+      <span class="scroll-indicator__label">03 Journey</span>
+    </button>
+    <button class="scroll-indicator__item" data-jump="#toolkit">
+      <span class="scroll-indicator__bar"></span>
+      <span class="scroll-indicator__label">04 Toolkit</span>
+    </button>
+    <button class="scroll-indicator__item" data-jump="#projects">
+      <span class="scroll-indicator__bar"></span>
+      <span class="scroll-indicator__label">05 Projects</span>
+    </button>
+    <button class="scroll-indicator__item" data-jump="#next">
+      <span class="scroll-indicator__bar"></span>
+      <span class="scroll-indicator__label">06 Next</span>
+    </button>
+  </aside>
+
+  <!-- 1. HERO SECTION (Three.js Chrome + Chromatic Fresnel Ripple) -->
+  <section id="hero" class="hero-three">
+    <div class="hero-three__sticky">
+      <div class="hero-three__frame" id="heroFrame">
+        <canvas id="heroCanvas"></canvas>
+        <div class="hero-three__hint">CLICK ANYWHERE TO RIPPLE · SCROLL TO ORBIT</div>
+        <div class="hero-three__texts">
+          <div></div>
+          <div class="hero-three__slide is-visible" data-hero-slide="0">
+            <h1 class="hero-three__title">Guillaume<br/>Zhu</h1>
+            <div class="hero-three__sub">Portfolio · Paris, FR<br/>Scroll to explore ↓</div>
+          </div>
+          <div class="hero-three__slide" data-hero-slide="1">
+            <h2 class="hero-three__title">Art<br/>Director</h2>
+            <div class="hero-three__sub">Visual systems<br/>&amp; typographic direction</div>
+          </div>
+          <div class="hero-three__slide" data-hero-slide="2">
+            <h2 class="hero-three__title">Creative<br/>Developer</h2>
+            <div class="hero-three__sub">WebGL · Shaders<br/>Kinetic Physics</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. HORIZONTAL MANIFESTO MARQUEE -->
+  <section id="manifesto" class="manifesto">
+    <div class="manifesto__pin" id="manifestoPin">
+      <div class="manifesto__track" id="manifestoTrack">
+        <div class="manifesto__line" id="manifestoSentence">
+          I create <em>experiences</em> at the intersection of <em>design</em> and <em>code.</em>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. TRAJECTORY + SCROLL TEXT DISTORTION -->
+  <section id="trajectory" class="trajectory">
+    <div class="trajectory__intro">
+      <p class="trajectory__eyebrow">02 — Trajectory</p>
+      <h2 class="trajectory__title" id="journeyTitle">
+        <span class="t-letter">M</span><span class="t-letter">y</span>
+        <span style="width:0.3em"></span>
+        <span class="t-letter">j</span><span class="t-letter">o</span><span class="t-letter">u</span><span class="t-letter">r</span><span class="t-letter">n</span><span class="t-letter">e</span><span class="t-letter">y</span>
+      </h2>
+    </div>
+
+    <div class="trajectory-sentences" id="trajectorySentences">
+      <div class="trajectory-sentences__pin" id="trajectoryPin">
+        <div class="trajectory__split-curtain trajectory__split-curtain--left" id="splitLeft"></div>
+        <div class="trajectory__split-curtain trajectory__split-curtain--right" id="splitRight"></div>
+
+        <div class="trajectory__webgl-stage" id="distortionStage">
+          <canvas id="distortionCanvas"></canvas>
+        </div>
+
+        <div class="trajectory-stage__word">
+          <div class="trajectory__eyebrow" id="trajKicker">First</div>
+          <h3 class="trajectory__headline" id="trajHeadline">art direction.</h3>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. DUAL-SIDE 3D TOOLKIT WHEEL -->
+  <section id="toolkit" class="toolkit">
+    <div class="toolkit__pin">
+      <div class="toolkit__header">
+        <span class="toolkit__badge" id="toolkitBadge">Front-End Engineering Stack</span>
+        <h2 class="toolkit__heading" id="toolkitHeading">Crafted in Code &amp; Shaders</h2>
+        <p style="font-size:13px;opacity:0.6;margin-top:8px;">Click any card for neighbor ripple bounce · Scroll to flip deck 180°</p>
+      </div>
+
+      <div class="toolkit__wheel-wrap" id="toolkitWheelWrap">
+        <div class="toolkit__side toolkit__side--front" id="wheelFront"></div>
+        <div class="toolkit__side toolkit__side--back" id="wheelBack"></div>
+      </div>
+
+      <div class="toolkit__reveal-overlay" id="toolkitExitWipe"></div>
+    </div>
+  </section>
+
+  <!-- 5. MATTER.JS SPRING LETTER PROJECTS -->
+  <section id="projects" class="projects">
+    <div class="projects__header">
+      <div>
+        <div class="projects__label">Selected Works (2022 – 2026)</div>
+        <h2 class="projects__title">Scroll-Driven Letter Physics · Hover Individual Glyphs</h2>
+      </div>
+      <button id="kickPhysicsBtn" style="padding:10px 18px;border-radius:999px;border:1px solid rgba(31,29,29,0.2);background:transparent;font-family:var(--font-display);font-size:13px;font-weight:600;cursor:pointer;">
+        Impulse Kick ✦
+      </button>
+    </div>
+
+    <div id="projectsList"></div>
+  </section>
+
+  <!-- 6. WAVY SVG TEXTPATH & CIRCLE CLIP FOOTER -->
+  <section id="next" class="next-section">
+    <div class="next-section__pin">
+      <svg class="next-svg" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <path id="nextWavePath" d="M -300,260 C 120,70 420,380 820,190 C 1220,0 1560,310 2100,170" />
+          <linearGradient id="nextGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#f6c177" />
+            <stop offset="50%" stop-color="#9b7cff" />
+            <stop offset="100%" stop-color="#ff6b4a" />
+          </linearGradient>
+        </defs>
+        <path d="M -300,260 C 120,70 420,380 820,190 C 1220,0 1560,310 2100,170" fill="none" stroke="rgba(31,29,29,0.1)" stroke-width="1.5" />
+        <text>
+          <textPath id="nextTextPath" href="#nextWavePath" startOffset="12%">
+            <tspan fill="#1f1d1d">What's next?  </tspan>
+            <tspan fill="url(#nextGrad)">A detour through the Playground ↗</tspan>
+          </textPath>
+        </text>
+        <circle id="trailingOrb" cx="0" cy="0" r="18" fill="url(#nextGrad)" />
+      </svg>
+
+      <footer class="next-footer" id="nextFooter">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;opacity:0.65;">
+          <span>Guillaume Zhu — Interactive Portfolio Recreation</span>
+          <span>Paris, France · Creative Technologist</span>
+        </div>
+
+        <div>
+          <p style="text-transform:uppercase;letter-spacing:0.2em;font-size:12px;color:var(--color-amber);margin-bottom:14px;">Keep Exploring</p>
+          <a class="next-footer__cta" id="openPlaygroundCta">
+            <span>Enter Playground</span>
+            <span class="arrow">↗</span>
+          </a>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;border-top:1px solid rgba(245,231,223,0.14);padding-top:24px;font-size:13px;">
+          <div style="display:flex;gap:24px;">
+            <a href="https://github.com/guillaumezhu" target="_blank" rel="noreferrer" style="color:var(--color-cream);text-decoration:none;">GitHub ↗</a>
+            <a href="https://linkedin.com/in/guillaumezhu" target="_blank" rel="noreferrer" style="color:var(--color-cream);text-decoration:none;">LinkedIn ↗</a>
+            <a href="https://x.com/guillaumezhu" target="_blank" rel="noreferrer" style="color:var(--color-cream);text-decoration:none;">X / Twitter ↗</a>
+          </div>
+          <span style="opacity:0.5;">GLSL Shaders · Three.js · Matter.js · GSAP</span>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Case Study Modal -->
+  <div class="case-modal" id="caseModal" role="dialog" aria-modal="true">
+    <div class="case-modal__card">
+      <div style="position:relative;height:280px;background:#1f1d1d;">
+        <img id="modalImg" src="" alt="" style="width:100%;height:100%;object-fit:cover;" />
+        <button id="closeModalBtn" style="position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:999px;border:none;background:var(--color-cream);color:var(--color-dark);font-weight:700;cursor:pointer;">✕</button>
+      </div>
+      <div style="padding:32px;">
+        <div id="modalMeta" style="font-size:12px;text-transform:uppercase;letter-spacing:0.16em;opacity:0.6;margin-bottom:8px;"></div>
+        <h3 id="modalTitle" style="font-family:var(--font-display);font-size:34px;margin:0 0 12px;letter-spacing:-0.03em;"></h3>
+        <p id="modalDesc" style="line-height:1.65;margin:0 0 24px;color:rgba(31,29,29,0.78);"></p>
+        <div id="modalTags" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://esm.sh/three@0.170.0';
+    import Lenis from 'https://esm.sh/lenis@1.1.18';
+    import Matter from 'https://esm.sh/matter-js@0.20.0';
+
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ---------------------------------------------------------
+    // 0. Smooth Scroll (Lenis) + Global Scroll Velocity Tracking
+    // ---------------------------------------------------------
+    const lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
+    let scrollVelocity = 0;
+    let lastScrollY = window.scrollY;
+
+    lenis.on('scroll', ({ velocity }) => {
+      scrollVelocity = velocity;
+    });
+
+    function rafLenis(time) {
+      lenis.raf(time);
+      requestAnimationFrame(rafLenis);
+    }
+    requestAnimationFrame(rafLenis);
+
+    document.querySelectorAll('[data-jump], .site-header__link').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        const href = el.getAttribute('data-jump') || el.getAttribute('href');
+        if (href && href.startsWith('#')) {
+          e.preventDefault();
+          lenis.scrollTo(href, { duration: 1.3 });
+        }
+      });
+    });
+
+    // ---------------------------------------------------------
+    // 1. LOADER WIPE SHADER (Exact getNoisyReveal from Guillaume Zhu)
+    // ---------------------------------------------------------
+    function createLogoCanvasTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 512, 512);
+      ctx.save();
+      ctx.translate(256, 256);
+      ctx.fillStyle = '#ffffff';
+      // Geometric GZ emblem matching logo-guillaume-zhu.svg proportions
+      ctx.beginPath();
+      ctx.arc(0, 0, 195, Math.PI * 0.12, Math.PI * 1.85);
+      ctx.lineWidth = 44;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.fillRect(-10, -22, 190, 44);
+      ctx.fillRect(-10, -140, 145, 38);
+      ctx.restore();
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const loaderEl = document.getElementById('homeLoader');
+    const loaderCanvas = document.getElementById('loaderCanvas');
+    const logoTex = createLogoCanvasTexture();
+
+    const loaderRenderer = new THREE.WebGLRenderer({ canvas: loaderCanvas, antialias: true, alpha: true, premultipliedAlpha: true });
+    const loaderScene = new THREE.Scene();
+    const loaderCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+    const loaderMat = new THREE.ShaderMaterial({
+      vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position, 1.0); }`,
+      fragmentShader: `
+        precision highp float;
+        uniform sampler2D uLogoTexture;
+        uniform vec2 uResolution;
+        uniform vec2 uLogoSize;
+        uniform float uLoadProgress;
+        uniform float uLogoCutoutProgress;
+        uniform float uHeroRevealProgress;
+        uniform float uTime;
+        uniform vec3 uCreamColor;
+        uniform vec3 uDarkColor;
+        varying vec2 vUv;
+
+        float hash31(vec3 p) {
+          p = fract(p * 0.1031);
+          p += dot(p, p.yzx + 33.33);
+          return fract((p.x + p.y) * p.z);
+        }
+        float vnoise(vec3 x) {
+          vec3 i = floor(x);
+          vec3 f = fract(x);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(mix(hash31(i), hash31(i + vec3(1,0,0)), f.x),
+                mix(hash31(i + vec3(0,1,0)), hash31(i + vec3(1,1,0)), f.x), f.y),
+            mix(mix(hash31(i + vec3(0,0,1)), hash31(i + vec3(1,0,1)), f.x),
+                mix(hash31(i + vec3(0,1,1)), hash31(i + vec3(1,1,1)), f.x), f.y), f.z
+          );
+        }
+        float getNoisyReveal(vec2 uv, float progress, float scale, float strength, float sx, float sy) {
+          float n = vnoise(vec3(uv * scale, uTime * sx));
+          n = mix(n, vnoise(vec3(uv * scale * 2.1, uTime * sy)), 0.4);
+          float d = uv.y + (n - 0.5) * strength;
+          return smoothstep(progress - 0.08, progress + 0.02, 1.0 - d);
+        }
+        void main() {
+          vec2 centered = (vUv - 0.5) * uResolution;
+          vec2 logoUv = centered / uLogoSize + 0.5;
+          float inBounds = step(0.0, logoUv.x) * step(logoUv.x, 1.0) * step(0.0, logoUv.y) * step(logoUv.y, 1.0);
+          float logoMask = texture2D(uLogoTexture, logoUv).a * inBounds;
+          float logoFill = getNoisyReveal(logoUv, uLoadProgress, 10.0, 0.3, 0.08, 0.12);
+          vec3 col = mix(uCreamColor, uDarkColor, logoMask * logoFill);
+          float cutout = 1.0 - logoMask * uLogoCutoutProgress;
+          float heroMask = getNoisyReveal(vec2(vUv.x, 1.0 - vUv.y), uHeroRevealProgress, 2.0, 0.18, 0.45, 0.35);
+          float alpha = cutout * (1.0 - heroMask);
+          gl_FragColor = vec4(col * alpha, alpha);
+        }
+      `,
+      uniforms: {
+        uLogoTexture: { value: logoTex },
+        uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+        uLogoSize: { value: new THREE.Vector2(180, 180) },
+        uLoadProgress: { value: 0 },
+        uLogoCutoutProgress: { value: 0 },
+        uHeroRevealProgress: { value: 0 },
+        uTime: { value: 0 },
+        uCreamColor: { value: new THREE.Color('#f5e7df') },
+        uDarkColor: { value: new THREE.Color('#1f1d1d') }
+      },
+      transparent: true,
+      depthTest: false
+    });
+    loaderScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), loaderMat));
+
+    function resizeLoader() {
+      const w = window.innerWidth, h = window.innerHeight;
+      loaderRenderer.setSize(w, h, false);
+      loaderRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      loaderMat.uniforms.uResolution.value.set(w, h);
+      const s = Math.min(180, w * 0.28, h * 0.28);
+      loaderMat.uniforms.uLogoSize.value.set(s, s);
+    }
+    resizeLoader();
+    window.addEventListener('resize', resizeLoader);
+
+    function runLoaderSequence() {
+      if (reducedMotion) {
+        loaderEl.classList.add('is-done');
+        return;
+      }
+      loaderEl.classList.remove('is-done');
+      loaderMat.uniforms.uLoadProgress.value = 0;
+      loaderMat.uniforms.uLogoCutoutProgress.value = 0;
+      loaderMat.uniforms.uHeroRevealProgress.value = 0;
+
+      const t0 = performance.now();
+      function stepLoader(now) {
+        const dt = (now - t0) / 1000;
+        loaderMat.uniforms.uTime.value = dt;
+        // Phase 1 (0..0.9s): noisy fill
+        loaderMat.uniforms.uLoadProgress.value = clamp(dt / 0.85, 0, 1);
+        // Phase 2 (0.85..1.35s): cutout
+        loaderMat.uniforms.uLogoCutoutProgress.value = clamp((dt - 0.8) / 0.45, 0, 1);
+        // Phase 3 (1.2..2.05s): noisy hero wipe
+        loaderMat.uniforms.uHeroRevealProgress.value = clamp((dt - 1.15) / 0.85, 0, 1);
+        loaderRenderer.render(loaderScene, loaderCam);
+        if (dt < 2.15) {
+          requestAnimationFrame(stepLoader);
+        } else {
+          loaderEl.classList.add('is-done');
+        }
+      }
+      requestAnimationFrame(stepLoader);
+    }
+    runLoaderSequence();
+    document.getElementById('replayLoaderBtn').addEventListener('click', runLoaderSequence);
+
+    // ---------------------------------------------------------
+    // 2. THREE.JS HERO: METALLIC SCULPT + FRESNEL CHROMATIC RIPPLE SHADER
+    // ---------------------------------------------------------
+    const heroCanvas = document.getElementById('heroCanvas');
+    const heroFrame = document.getElementById('heroFrame');
+    const heroRenderer = new THREE.WebGLRenderer({ canvas: heroCanvas, antialias: true, powerPreference: 'high-performance' });
+    heroRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const offScene = new THREE.Scene();
+    const offCam = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    offCam.position.set(0, 0, 6.2);
+
+    // Studio Environment Lighting
+    const pmrem = new THREE.PMREMGenerator(heroRenderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color('#1c1a24');
+    const panelGeo = new THREE.PlaneGeometry(8, 4);
+    const warmMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#f6c177').multiplyScalar(2.2), side: THREE.DoubleSide });
+    const coolMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#9b7cff').multiplyScalar(2.4), side: THREE.DoubleSide });
+    const rimMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff6b4a').multiplyScalar(2.8), side: THREE.DoubleSide });
+    const p1 = new THREE.Mesh(panelGeo, warmMat); p1.position.set(4, 3, 2); p1.lookAt(0,0,0);
+    const p2 = new THREE.Mesh(panelGeo, coolMat); p2.position.set(-4, -2, 3); p2.lookAt(0,0,0);
+    const p3 = new THREE.Mesh(panelGeo, rimMat); p3.position.set(0, 5, -3); p3.lookAt(0,0,0);
+    envScene.add(p1, p2, p3);
+    offScene.environment = pmrem.fromScene(envScene, 0.04).texture;
+
+    const chromeGroup = new THREE.Group();
+    const chromeMat = new THREE.MeshStandardMaterial({
+      color: '#ffffff',
+      metalness: 1.0,
+      roughness: 0.16,
+      envMapIntensity: 1.45
+    });
+    const innerGlowMat = new THREE.MeshStandardMaterial({
+      color: '#ff6b4a',
+      emissive: '#9b7cff',
+      emissiveIntensity: 0.45,
+      metalness: 0.9,
+      roughness: 0.2
+    });
+
+    // Interlocking Sculptural Knot + Orbital Rings + Center Facet
+    const knotMesh = new THREE.Mesh(new THREE.TorusKnotGeometry(1.15, 0.34, 180, 32, 2, 3), chromeMat);
+    const ringA = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.04, 24, 120), chromeMat);
+    ringA.rotation.x = Math.PI * 0.32;
+    const ringB = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.025, 20, 120), innerGlowMat);
+    ringB.rotation.y = Math.PI * 0.42;
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.48, 0), innerGlowMat);
+    chromeGroup.add(knotMesh, ringA, ringB, core);
+    offScene.add(chromeGroup);
+
+    let rt = new THREE.WebGLRenderTarget(1, 1, { samples: 4 });
+    const postScene = new THREE.Scene();
+    const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+    // Faithful Chromatic Aberration + Fresnel + Click Ripple Fragment Shader
+    const rippleMat = new THREE.ShaderMaterial({
+      uniforms: {
+        tDiffuse: { value: rt.texture },
+        uResolution: { value: new THREE.Vector2(1, 1) },
+        uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+        uRippleOrigin: { value: new THREE.Vector2(0.5, 0.5) },
+        uRippleTime: { value: 9.0 },
+        uChroma: { value: 0.0085 }
+      },
+      vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position, 1.0); }`,
+      fragmentShader: `
+        precision highp float;
+        uniform sampler2D tDiffuse;
+        uniform vec2 uResolution;
+        uniform vec2 uMouse;
+        uniform vec2 uRippleOrigin;
+        uniform float uRippleTime;
+        uniform float uChroma;
+        varying vec2 vUv;
+
+        void main() {
+          vec2 uv = vUv;
+          float aspect = uResolution.x / max(1.0, uResolution.y);
+          vec2 p = uv - uRippleOrigin;
+          p.x *= aspect;
+          float d = length(p);
+
+          // Expanding shockwave ripple
+          float wave = 0.0;
+          if (uRippleTime < 1.8) {
+            float radius = uRippleTime * 1.15;
+            float band = smoothstep(0.14, 0.0, abs(d - radius));
+            float fade = exp(-uRippleTime * 2.2);
+            wave = band * sin((d - radius) * 38.0) * 0.028 * fade;
+            uv += normalize(p + 1e-4) * wave;
+          }
+
+          // Pointer edge dispersion
+          vec2 m = uv - uMouse;
+          float chroma = uChroma + abs(wave) * 0.8 + smoothstep(0.45, 0.0, length(m)) * 0.004;
+          vec2 dir = normalize(uv - 0.5 + 1e-4) * chroma;
+
+          float r = texture2D(tDiffuse, uv + dir).r;
+          float g = texture2D(tDiffuse, uv).g;
+          float b = texture2D(tDiffuse, uv - dir).b;
+          vec3 col = vec3(r, g, b);
+
+          // Subtle film grain + Fresnel vignette
+          float vig = smoothstep(1.15, 0.25, length((vUv - 0.5) * vec2(aspect * 0.7, 1.0)));
+          col *= mix(0.84, 1.05, vig);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), rippleMat));
+
+    function resizeHero() {
+      const rect = heroFrame.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width));
+      const h = Math.max(1, Math.round(rect.height));
+      const dpr = Math.min(window.devicePixelRatio, 2);
+      heroRenderer.setSize(w, h, false);
+      rt.setSize(w * dpr, h * dpr);
+      offCam.aspect = w / h;
+      offCam.updateProjectionMatrix();
+      rippleMat.uniforms.uResolution.value.set(w, h);
+    }
+    resizeHero();
+    window.addEventListener('resize', resizeHero);
+
+    const mouseTarget = new THREE.Vector2(0.5, 0.5);
+    const mouseSmooth = new THREE.Vector2(0.5, 0.5);
+    heroFrame.addEventListener('pointermove', (e) => {
+      const r = heroFrame.getBoundingClientRect();
+      mouseTarget.set((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height);
+    });
+    heroFrame.addEventListener('click', (e) => {
+      const r = heroFrame.getBoundingClientRect();
+      rippleMat.uniforms.uRippleOrigin.value.set((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height);
+      rippleMat.uniforms.uRippleTime.value = 0;
+    });
+
+    // ---------------------------------------------------------
+    // 3. MANIFESTO SCRAMBLED LETTERS
+    // ---------------------------------------------------------
+    const manifestoSentence = document.getElementById('manifestoSentence');
+    const manifestoLetters = [];
+    function splitNodeIntoLetters(node) {
+      const nodes = [...node.childNodes];
+      nodes.forEach((child) => {
+        if (child.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          for (const ch of child.textContent) {
+            if (ch === ' ') {
+              frag.appendChild(document.createTextNode(' '));
+            } else {
+              const span = document.createElement('span');
+              span.className = 'm-letter';
+              span.textContent = ch;
+              span.dataset.ySeed = ((Math.random() - 0.5) * 320).toFixed(1);
+              span.dataset.rSeed = ((Math.random() - 0.5) * 48).toFixed(1);
+              frag.appendChild(span);
+              manifestoLetters.push(span);
+            }
+          }
+          node.replaceChild(frag, child);
+        } else if (child.nodeType === 1) {
+          splitNodeIntoLetters(child);
+        }
+      });
+    }
+    splitNodeIntoLetters(manifestoSentence);
+
+    // ---------------------------------------------------------
+    // 4. WEBGL IMAGE DISTORTION STAGE (TRAJECTORY_MAPPING Verbatim Shader)
+    // ---------------------------------------------------------
+    function createArtworkDataUrl() {
+      const c = document.createElement('canvas');
+      c.width = 1400; c.height = 900;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 1400, 900);
+      g.addColorStop(0, '#f6c177');
+      g.addColorStop(0.5, '#9b7cff');
+      g.addColorStop(1, '#ff6b4a');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 1400, 900);
+      // Editorial geometric grid + glowing rings for unmistakable liquid displacement visibility
+      ctx.strokeStyle = 'rgba(31,29,29,0.22)';
+      ctx.lineWidth = 2;
+      for (let x = 0; x <= 1400; x += 70) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 900); ctx.stroke();
+      }
+      for (let y = 0; y <= 900; y += 70) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1400, y); ctx.stroke();
+      }
+      ctx.fillStyle = '#1f1d1d';
+      ctx.beginPath(); ctx.arc(460, 450, 210, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(940, 450, 210, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f5e7df';
+      ctx.font = '700 84px "Space Grotesk", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ART DIRECTION', 370, 220);
+      ctx.fillText('CREATIVE CODE', 1030, 740);
+      return c.toDataURL('image/png');
+    }
+
+    const distCanvas = document.getElementById('distortionCanvas');
+    const glDist = distCanvas.getContext('webgl', { alpha: false, antialias: false });
+    let distUniforms = null;
+    const distPointer = { tx: 0.5, ty: 0.5, sx: 0.5, sy: 0.5, lx: 0.5, ly: 0.5, vx: 0, vy: 0, strength: 0, inside: false };
+
+    if (glDist) {
+      const vsSrc = `attribute vec2 a_position; varying vec2 v_uv; void main(){ v_uv = a_position * 0.5 + 0.5; gl_Position = vec4(a_position, 0.0, 1.0); }`;
+      const fsSrc = `precision highp float;
+        uniform sampler2D u_image;
+        uniform vec2 u_resolution;
+        uniform float u_time;
+        uniform float u_idleSpeed;
+        uniform float u_idleStrength;
+        uniform vec2 u_idleFrequency;
+        uniform vec2 u_mouse;
+        uniform vec2 u_velocity;
+        uniform float u_strength;
+        uniform float u_radius;
+        uniform float u_zoom;
+        varying vec2 v_uv;
+        void main() {
+          vec2 uv = v_uv;
+          float t = u_time * u_idleSpeed;
+          vec2 idleFlow = vec2(
+            sin(uv.y * u_idleFrequency.x + t) + sin(uv.x * 1.7 - t * 0.63) * 0.5,
+            cos(uv.x * u_idleFrequency.y - t * 0.7) + cos(uv.y * 1.5 + t * 0.47) * 0.5
+          ) / 1.5;
+          vec2 mouseDelta = uv - u_mouse;
+          mouseDelta.x *= u_resolution.x / max(1.0, u_resolution.y);
+          float inf = smoothstep(u_radius, 0.0, length(mouseDelta));
+          vec2 mouseOffset = u_velocity * inf * u_strength;
+          vec2 finalUv = uv + idleFlow * u_idleStrength - mouseOffset;
+          finalUv = (finalUv - 0.5) / u_zoom + 0.5;
+          gl_FragColor = texture2D(u_image, clamp(finalUv, 0.0, 1.0));
+        }`;
+      function compileSh(type, src) {
+        const s = glDist.createShader(type);
+        glDist.shaderSource(s, src);
+        glDist.compileShader(s);
+        return s;
+      }
+      const prog = glDist.createProgram();
+      glDist.attachShader(prog, compileSh(glDist.VERTEX_SHADER, vsSrc));
+      glDist.attachShader(prog, compileSh(glDist.FRAGMENT_SHADER, fsSrc));
+      glDist.linkProgram(prog);
+      glDist.useProgram(prog);
+
+      const buf = glDist.createBuffer();
+      glDist.bindBuffer(glDist.ARRAY_BUFFER, buf);
+      glDist.bufferData(glDist.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), glDist.STATIC_DRAW);
+      const locPos = glDist.getAttribLocation(prog, 'a_position');
+      glDist.enableVertexAttribArray(locPos);
+      glDist.vertexAttribPointer(locPos, 2, glDist.FLOAT, false, 0, 0);
+
+      distUniforms = {
+        res: glDist.getUniformLocation(prog, 'u_resolution'),
+        time: glDist.getUniformLocation(prog, 'u_time'),
+        idleSpeed: glDist.getUniformLocation(prog, 'u_idleSpeed'),
+        idleStrength: glDist.getUniformLocation(prog, 'u_idleStrength'),
+        idleFreq: glDist.getUniformLocation(prog, 'u_idleFrequency'),
+        mouse: glDist.getUniformLocation(prog, 'u_mouse'),
+        vel: glDist.getUniformLocation(prog, 'u_velocity'),
+        strength: glDist.getUniformLocation(prog, 'u_strength'),
+        radius: glDist.getUniformLocation(prog, 'u_radius'),
+        zoom: glDist.getUniformLocation(prog, 'u_zoom'),
+      };
+      glDist.uniform1f(distUniforms.idleSpeed, 1.0);
+      glDist.uniform1f(distUniforms.idleStrength, 0.012);
+      glDist.uniform2f(distUniforms.idleFreq, 5.0, 20.0);
+      glDist.uniform1f(distUniforms.radius, 0.38);
+      glDist.uniform1f(distUniforms.zoom, 1.05);
+
+      const img = new Image();
+      img.onload = () => {
+        const tex = glDist.createTexture();
+        glDist.bindTexture(glDist.TEXTURE_2D, tex);
+        glDist.pixelStorei(glDist.UNPACK_FLIP_Y_WEBGL, true);
+        glDist.texParameteri(glDist.TEXTURE_2D, glDist.TEXTURE_WRAP_S, glDist.CLAMP_TO_EDGE);
+        glDist.texParameteri(glDist.TEXTURE_2D, glDist.TEXTURE_WRAP_T, glDist.CLAMP_TO_EDGE);
+        glDist.texParameteri(glDist.TEXTURE_2D, glDist.TEXTURE_MIN_FILTER, glDist.LINEAR);
+        glDist.texParameteri(glDist.TEXTURE_2D, glDist.TEXTURE_MAG_FILTER, glDist.LINEAR);
+        glDist.texImage2D(glDist.TEXTURE_2D, 0, glDist.RGBA, glDist.RGBA, glDist.UNSIGNED_BYTE, img);
+      };
+      img.src = createArtworkDataUrl();
+
+      const trajStage = document.getElementById('distortionStage');
+      trajStage.addEventListener('pointermove', (e) => {
+        const r = trajStage.getBoundingClientRect();
+        distPointer.tx = (e.clientX - r.left) / r.width;
+        distPointer.ty = 1 - (e.clientY - r.top) / r.height;
+        distPointer.inside = true;
+      });
+      trajStage.addEventListener('pointerleave', () => { distPointer.inside = false; });
+    }
+
+    // ---------------------------------------------------------
+    // 5. DUAL-SIDE 3D TOOLKIT WHEEL (Front-End <-> Art Direction)
+    // ---------------------------------------------------------
+    const FRONTEND_CARDS = [
+      { name: 'JavaScript', tag: 'ES2025', color: '#f7df1e', glyph: 'JS' },
+      { name: 'Three.js', tag: 'WebGL', color: '#ffffff', glyph: '3D' },
+      { name: 'GLSL', tag: 'Shaders', color: '#9b7cff', glyph: 'ƒx' },
+      { name: 'GSAP', tag: 'Timeline', color: '#88ce02', glyph: 'GS' },
+      { name: 'Vue 3', tag: 'Framework', color: '#42b883', glyph: 'V' },
+      { name: 'React', tag: 'UI System', color: '#61dafb', glyph: '⚛' },
+      { name: 'Webflow', tag: 'Systems', color: '#146ef5', glyph: 'W' },
+      { name: 'Shopify', tag: 'Commerce', color: '#95bf47', glyph: 'S' },
+    ];
+    const ART_CARDS = [
+      { name: 'Figma', tag: 'Interface', color: '#ff7262', glyph: 'Fg' },
+      { name: 'Photoshop', tag: 'Imaging', color: '#31a8ff', glyph: 'Ps' },
+      { name: 'Illustrator', tag: 'Vector', color: '#ff9a00', glyph: 'Ai' },
+      { name: 'InDesign', tag: 'Editorial', color: '#ff3366', glyph: 'Id' },
+      { name: 'After Effects', tag: 'Motion', color: '#cf96fd', glyph: 'Ae' },
+      { name: 'CapCut', tag: 'Rhythm', color: '#ffffff', glyph: 'Cc' },
+      { name: 'Lightroom', tag: 'Grade', color: '#31a8ff', glyph: 'Lr' },
+    ];
+
+    function buildWheelSide(container, cards) {
+      const cardEls = cards.map((item, idx) => {
+        const el = document.createElement('div');
+        el.className = 'toolkit__card';
+        el.dataset.index = idx;
+        el.innerHTML = `
+          <div style="width:42px;height:42px;border-radius:12px;background:${item.color}22;color:${item.color};border:1px solid ${item.color}55;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:16px;">${item.glyph}</div>
+          <div class="toolkit__card-name">${item.name}</div>
+          <div class="toolkit__card-tag">${item.tag}</div>
+        `;
+        el.addEventListener('click', () => {
+          cardEls.forEach((other, oIdx) => {
+            const d = Math.abs(oIdx - idx);
+            setTimeout(() => {
+              other.dataset.bounce = '1';
+              setTimeout(() => { other.dataset.bounce = '0'; }, 280);
+            }, d * 45);
+          });
+        });
+        container.appendChild(el);
+        return el;
+      });
+      return cardEls;
+    }
+
+    const frontCardEls = buildWheelSide(document.getElementById('wheelFront'), FRONTEND_CARDS);
+    const backCardEls = buildWheelSide(document.getElementById('wheelBack'), ART_CARDS);
+
+    // ---------------------------------------------------------
+    // 6. MATTER.JS SPRING LETTER PROJECTS
+    // ---------------------------------------------------------
+    const PROJECTS = [
+      {
+        title: 'Memories of Ghibli',
+        year: '2026',
+        role: 'WebGL Experience · Art Direction',
+        image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=900&auto=format&fit=crop',
+        desc: 'Interactive atmospheric WebGL shrine celebrating Studio Ghibli landscapes with volumetric clouds, floating dust sprites, and generative wind audio.'
+      },
+      {
+        title: 'Mirage',
+        year: '2025',
+        role: 'Creative Dev · Custom Shaders',
+        image: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=900&auto=format&fit=crop',
+        desc: 'Desert optical refraction showcase combining heat-shimmer fragment shaders with desert dune topography and elastic scroll choreography.'
+      },
+      {
+        title: 'Pulse Festival',
+        year: '2025',
+        role: 'Brand & Kinetic Type',
+        image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=900&auto=format&fit=crop',
+        desc: 'Electronic music festival visual identity powered by real-time audio spectrum displacement and generative stage typography.'
+      },
+      {
+        title: 'Ornate',
+        year: '2024',
+        role: 'Luxury E-Commerce · 3D',
+        image: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=900&auto=format&fit=crop',
+        desc: 'High-jewelry digital flagship featuring real-time environment-mapped gemstone dispersion and silk-smooth editorial transitions.'
+      },
+      {
+        title: 'Maë Webflow',
+        year: '2024',
+        role: 'Design System & Motion',
+        image: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=900&auto=format&fit=crop',
+        desc: 'Architectural studio portfolio engineered with custom Webflow GSAP integrations and tactile grid physics.'
+      }
+    ];
+
+    const engine = Matter.Engine.create({ gravity: { x: 0, y: 0 } });
+    const letterBodies = [];
+    const projectsList = document.getElementById('projectsList');
+
+    PROJECTS.forEach((proj, pIdx) => {
+      const row = document.createElement('article');
+      row.className = 'project-row';
+
+      const lettersWrap = document.createElement('div');
+      lettersWrap.className = 'project-row__letters';
+      const rowSpans = [];
+
+      [...proj.title].forEach((ch, cIdx) => {
+        const span = document.createElement('span');
+        span.className = ch === ' ' ? 'p-char is-space' : 'p-char';
+        span.textContent = ch === ' ' ? '' : ch;
+
+        if (ch !== ' ') {
+          const thumb = document.createElement('div');
+          thumb.className = 'p-char__thumb';
+          thumb.innerHTML = `<img src="${proj.image}" alt="${proj.title}" loading="lazy" />`;
+          span.appendChild(thumb);
+
+          const homeX = cIdx * 20;
+          const homeY = pIdx * 100;
+          const body = Matter.Bodies.circle(homeX, homeY, 12, { frictionAir: 0.12, density: 0.004 });
+          const anchor = Matter.Constraint.create({
+            pointA: { x: homeX, y: homeY },
+            bodyB: body,
+            stiffness: 0.08,
+            damping: 0.14
+          });
+          Matter.Composite.add(engine.world, [body, anchor]);
+          letterBodies.push({ body, homeX, homeY, span, weight: 0.65 + Math.random() * 0.7 });
+
+          span.addEventListener('pointerenter', () => {
+            rowSpans.forEach((other, oIdx) => {
+              if (!other) return;
+              const diff = oIdx - cIdx;
+              if (diff === 0) {
+                other.style.transform = 'translateY(-10px) scale(1.12)';
+              } else {
+                const push = Math.sign(diff) * Math.max(0, 26 - Math.abs(diff) * 5);
+                other.style.transform = `translateX(${push}px)`;
+              }
+            });
+          });
+          span.addEventListener('pointerleave', () => {
+            rowSpans.forEach((other) => { if (other) other.style.transform = ''; });
+          });
+        }
+
+        rowSpans.push(ch === ' ' ? null : span);
+        lettersWrap.appendChild(span);
+      });
+
+      const meta = document.createElement('div');
+      meta.className = 'project-row__meta';
+      meta.innerHTML = `<strong>${proj.year}</strong><span>${proj.role}</span>`;
+
+      row.append(lettersWrap, meta);
+      row.addEventListener('click', () => openCaseModal(proj));
+      projectsList.appendChild(row);
+    });
+
+    document.getElementById('kickPhysicsBtn').addEventListener('click', () => {
+      letterBodies.forEach((item) => {
+        Matter.Body.applyForce(item.body, item.body.position, {
+          x: (Math.random() - 0.5) * 0.04,
+          y: (Math.random() - 0.8) * 0.055
+        });
+      });
+    });
+
+    // Modal handlers
+    const caseModal = document.getElementById('caseModal');
+    function openCaseModal(proj) {
+      document.getElementById('modalImg').src = proj.image;
+      document.getElementById('modalTitle').textContent = proj.title;
+      document.getElementById('modalMeta').textContent = `${proj.year} · ${proj.role}`;
+      document.getElementById('modalDesc').textContent = proj.desc;
+      document.getElementById('modalTags').innerHTML = ['Three.js', 'GLSL', 'GSAP', 'Creative Dev']
+        .map((t) => `<span style="padding:5px 12px;border-radius:999px;background:rgba(31,29,29,0.08);font-size:12px;font-weight:600;">${t}</span>`)
+        .join('');
+      caseModal.classList.add('is-open');
+    }
+    document.getElementById('closeModalBtn').addEventListener('click', () => caseModal.classList.remove('is-open'));
+    caseModal.addEventListener('click', (e) => { if (e.target === caseModal) caseModal.classList.remove('is-open'); });
+    document.getElementById('openPlaygroundCta').addEventListener('click', () => {
+      openCaseModal({
+        title: 'Shader Playground',
+        year: 'LABS 2026',
+        role: 'GLSL Sketches · Fresnel · Physics',
+        image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=900&auto=format&fit=crop',
+        desc: 'Interactive sandbox exploring Chromatic Fresnel dispersion, noisy dissolve portals, and spring-constrained Matter.js typography.'
+      });
+    });
+
+    // ---------------------------------------------------------
+    // 7. MASTER RENDER & SCROLL CHOREOGRAPHY LOOP
+    // ---------------------------------------------------------
+    const heroEl = document.getElementById('hero');
+    const heroSlides = [...document.querySelectorAll('[data-hero-slide]')];
+    const manifestoEl = document.getElementById('manifesto');
+    const manifestoPin = document.getElementById('manifestoPin');
+    const manifestoTrack = document.getElementById('manifestoTrack');
+    const journeyLetters = [...document.querySelectorAll('.t-letter')];
+    const trajEl = document.getElementById('trajectorySentences');
+    const trajPin = document.getElementById('trajectoryPin');
+    const splitL = document.getElementById('splitLeft');
+    const splitR = document.getElementById('splitRight');
+    const distStage = document.getElementById('distortionStage');
+    const trajKicker = document.getElementById('trajKicker');
+    const trajHeadline = document.getElementById('trajHeadline');
+    const toolkitEl = document.getElementById('toolkit');
+    const toolkitWrap = document.getElementById('toolkitWheelWrap');
+    const toolkitBadge = document.getElementById('toolkitBadge');
+    const toolkitHeading = document.getElementById('toolkitHeading');
+    const toolkitWipe = document.getElementById('toolkitExitWipe');
+    const nextEl = document.getElementById('next');
+    const nextTextPath = document.getElementById('nextTextPath');
+    const nextWavePath = document.getElementById('nextWavePath');
+    const trailingOrb = document.getElementById('trailingOrb');
+    const nextFooter = document.getElementById('nextFooter');
+    const navLinks = [...document.querySelectorAll('.site-header__link')];
+    const indItems = [...document.querySelectorAll('.scroll-indicator__item')];
+
+    let clockSec = 0;
+    let lastNow = performance.now();
+
+    function sectionProgress(el) {
+      const r = el.getBoundingClientRect();
+      const total = Math.max(1, el.offsetHeight - window.innerHeight);
+      return clamp(-r.top / total, 0, 1);
+    }
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastNow) / 1000);
+      lastNow = now;
+      clockSec += dt;
+
+      const curScroll = window.scrollY;
+      const instantVel = curScroll - lastScrollY;
+      lastScrollY = curScroll;
+      scrollVelocity = lerp(scrollVelocity, instantVel, 0.2);
+
+      // ---- 1) Three.js Hero ----
+      const hp = sectionProgress(heroEl);
+      mouseSmooth.lerp(mouseTarget, 0.08);
+      rippleMat.uniforms.uMouse.value.copy(mouseSmooth);
+      rippleMat.uniforms.uRippleTime.value += dt;
+
+      chromeGroup.rotation.y += dt * (0.28 + clamp(Math.abs(scrollVelocity) * 0.04, 0, 1.4));
+      chromeGroup.rotation.x = lerp(chromeGroup.rotation.x, (mouseSmooth.y - 0.5) * 0.65, 0.06);
+      const orbitAngle = -hp * Math.PI * 0.55;
+      offCam.position.set(Math.sin(orbitAngle) * 6.2, hp * 2.4, Math.cos(orbitAngle) * 6.2);
+      offCam.lookAt(0, 0, 0);
+
+      heroRenderer.setRenderTarget(rt);
+      heroRenderer.render(offScene, offCam);
+      heroRenderer.setRenderTarget(null);
+      heroRenderer.render(postScene, postCam);
+
+      // Hero text slides & exit frame squeeze
+      const activeSlide = hp < 0.34 ? 0 : hp < 0.68 ? 1 : 2;
+      heroSlides.forEach((s, i) => s.classList.toggle('is-visible', i === activeSlide));
+      const exitScale = hp > 0.78 ? clamp((hp - 0.78) / 0.22, 0, 1) : 0;
+      heroFrame.style.transform = `scale(${1 - exitScale * 0.08})`;
+      heroFrame.style.borderRadius = `${18 + exitScale * 18}px`;
+
+      // ---- 2) Manifesto Horizontal Marquee ----
+      const mp = sectionProgress(manifestoEl);
+      const maxTx = Math.max(0, manifestoTrack.scrollWidth - window.innerWidth + 160);
+      manifestoTrack.style.transform = `translate3d(${-mp * maxTx}px, 0, 0)`;
+      manifestoLetters.forEach((l, idx) => {
+        const trigger = clamp(idx / Math.max(1, manifestoLetters.length) * 0.78, 0, 0.9);
+        const lp = clamp((mp - trigger) / 0.16, 0, 1);
+        // Elastic pop settle
+        const inv = 1 - lp;
+        const y = parseFloat(l.dataset.ySeed) * inv * inv;
+        const r = parseFloat(l.dataset.rSeed) * inv;
+        l.style.transform = `translate3d(0, ${y}%, 0) rotate(${r}deg)`;
+        l.style.opacity = lp > 0.02 ? 1 : 0.06;
+      });
+      const mExit = mp > 0.85 ? clamp((mp - 0.85) / 0.15, 0, 1) : 0;
+      manifestoPin.style.transform = `scale(${1 - mExit * 0.06})`;
+      manifestoPin.style.borderRadius = `0 0 ${mExit * 34}px ${mExit * 34}px`;
+
+      // ---- 3) Trajectory + Distortion ----
+      const jRect = document.getElementById('journeyTitle').getBoundingClientRect();
+      const jp = clamp((window.innerHeight * 0.85 - jRect.top) / (window.innerHeight * 0.5), 0, 1);
+      journeyLetters.forEach((l, i) => {
+        const lp = clamp((jp - i * 0.05) / 0.45, 0, 1);
+        l.style.transform = `translateY(${(1 - lp) * 44}px) scale(${1.25 - lp * 0.25})`;
+        l.style.opacity = lp;
+      });
+
+      const tp = sectionProgress(trajEl);
+      let kicker = 'First', headline = 'art direction.', creamBg = false, showDistort = false, split = 0;
+      if (tp < 0.22) {
+        kicker = 'First'; headline = 'art direction.';
+      } else if (tp < 0.48) {
+        kicker = 'Then'; headline = 'front-end development.';
+      } else if (tp < 0.72) {
+        kicker = 'Today'; headline = 'I bridge';
+        creamBg = tp > 0.62;
+      } else {
+        kicker = 'Together'; headline = 'the two.';
+        creamBg = true;
+        showDistort = true;
+        split = clamp((tp - 0.72) / 0.18, 0, 1);
+      }
+      trajKicker.textContent = kicker;
+      trajHeadline.textContent = headline;
+      trajPin.classList.toggle('is-cream', creamBg && !showDistort);
+      trajHeadline.classList.toggle('is-bridged', showDistort);
+      splitL.style.width = `${split * 12}%`;
+      splitR.style.width = `${split * 12}%`;
+      distStage.classList.toggle('is-active', showDistort);
+
+      if (showDistort && glDist && distUniforms) {
+        const w = Math.max(1, distStage.clientWidth);
+        const h = Math.max(1, distStage.clientHeight);
+        if (distCanvas.width !== w || distCanvas.height !== h) {
+          distCanvas.width = w; distCanvas.height = h;
+          glDist.viewport(0, 0, w, h);
+        }
+        distPointer.sx = lerp(distPointer.sx, distPointer.tx, 0.12);
+        distPointer.sy = lerp(distPointer.sy, distPointer.ty, 0.12);
+        distPointer.vx = lerp(distPointer.vx, (distPointer.sx - distPointer.lx) * 3.5, 0.2);
+        distPointer.vy = lerp(distPointer.vy, (distPointer.sy - distPointer.ly) * 3.5, 0.2);
+        distPointer.lx = distPointer.sx; distPointer.ly = distPointer.sy;
+        const speedMag = Math.hypot(distPointer.vx, distPointer.vy);
+        distPointer.strength = lerp(distPointer.strength, distPointer.inside ? clamp(speedMag * 6, 0, 1) : 0, 0.1);
+
+        glDist.uniform2f(distUniforms.res, w, h);
+        glDist.uniform1f(distUniforms.time, clockSec);
+        glDist.uniform2f(distUniforms.mouse, distPointer.sx, distPointer.sy);
+        glDist.uniform2f(distUniforms.vel, distPointer.vx, distPointer.vy);
+        glDist.uniform1f(distUniforms.strength, distPointer.strength);
+        glDist.drawArrays(glDist.TRIANGLES, 0, 3);
+      }
+
+      // ---- 4) Radial Toolkit Wheel ----
+      const tkp = sectionProgress(toolkitEl);
+      const rotY = clamp((tkp - 0.35) / 0.3, 0, 1) * 180;
+      toolkitWrap.style.transform = `rotateY(${rotY}deg)`;
+      const isBack = rotY > 90;
+      toolkitBadge.textContent = isBack ? 'Art Direction & Motion Suite' : 'Front-End Engineering Stack';
+      toolkitHeading.textContent = isBack ? 'Shaped in Design & Rhythm' : 'Crafted in Code & Shaders';
+
+      const drawSide = (els, progress, offsetAngle) => {
+        const total = els.length;
+        const radius = Math.min(250, window.innerWidth * 0.32);
+        els.forEach((el, idx) => {
+          const arcAngle = ((idx - (total - 1) / 2) / total) * Math.PI * 1.15 + offsetAngle + Math.sin(clockSec * 0.6 + idx * 0.4) * 0.03;
+          const x = Math.sin(arcAngle) * radius;
+          const y = -Math.cos(arcAngle) * (radius * 0.42) + 85;
+          const deg = (arcAngle * 180 / Math.PI) * 0.55;
+          const bounce = el.dataset.bounce === '1' ? 1.14 : 1.0;
+          el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${deg}deg) scale(${bounce})`;
+        });
+      };
+      drawSide(frontCardEls, tkp, (tkp - 0.2) * 0.6);
+      drawSide(backCardEls, tkp, (0.8 - tkp) * 0.5);
+
+      const exitCircle = tkp > 0.78 ? clamp((tkp - 0.78) / 0.22, 0, 1) * 110 : 0;
+      toolkitWipe.style.clipPath = `circle(${exitCircle}% at 50% 50%)`;
+
+      // ---- 5) Matter.js Spring Projects ----
+      Matter.Engine.update(engine, 1000 / 60);
+      letterBodies.forEach((item) => {
+        if (Math.abs(instantVel) > 0.4) {
+          Matter.Body.applyForce(item.body, item.body.position, {
+            x: 0,
+            y: clamp(instantVel * 0.00045 * item.weight, -0.02, 0.02)
+          });
+        }
+        const dx = clamp(item.body.position.x - item.homeX, -28, 28);
+        const dy = clamp(item.body.position.y - item.homeY, -28, 28);
+        if (!item.span.matches(':hover')) {
+          item.span.style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`;
+        }
+      });
+
+      // ---- 6) Next Curved SVG Path + Circle Clip Footer ----
+      const np = sectionProgress(nextEl);
+      const offsetPct = 28 - np * 68;
+      nextTextPath.setAttribute('startOffset', `${offsetPct}%`);
+      const totalLen = nextWavePath.getTotalLength();
+      const pt = nextWavePath.getPointAtLength(clamp((offsetPct + 42) / 100, 0, 1) * totalLen);
+      trailingOrb.setAttribute('cx', pt.x);
+      trailingOrb.setAttribute('cy', pt.y);
+
+      const footerCircle = np > 0.55 ? clamp((np - 0.55) / 0.42, 0, 1) * 115 : 0;
+      nextFooter.style.clipPath = `circle(${footerCircle}% at 50% 50%)`;
+
+      // ---- Navigation Active Highlight ----
+      const sections = ['#hero', '#manifesto', '#trajectory', '#toolkit', '#projects', '#next'];
+      let currentIdx = 0;
+      sections.forEach((sel, i) => {
+        const sEl = document.querySelector(sel);
+        if (sEl && sEl.getBoundingClientRect().top <= window.innerHeight * 0.45) currentIdx = i;
+      });
+      indItems.forEach((btn, i) => btn.classList.toggle('is-active', i === currentIdx));
+      navLinks.forEach((a) => {
+        const href = a.getAttribute('href');
+        a.classList.toggle('is-active', href === sections[currentIdx]);
+      });
+
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

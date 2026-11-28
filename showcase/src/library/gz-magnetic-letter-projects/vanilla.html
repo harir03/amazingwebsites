@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Magnetic Spring Letter Projects — Guillaume Zhu</title>
+<style>
+  body { margin:0; background:#f5e7df; color:#1f1d1d; font-family:system-ui,sans-serif; padding:40px; }
+  .row { border-bottom:1px solid rgba(31,29,29,.14); padding:22px 0; display:flex; justify-content:space-between; align-items:center; }
+  .ch { position:relative; display:inline-block; font-size:clamp(2rem,5vw,4rem); font-weight:700; letter-spacing:-.04em; cursor:pointer; transition:transform .4s cubic-bezier(.34,1.56,.64,1), color .2s; }
+  .ch:hover { color:#ff6b4a; z-index:20; transform:translateY(-8px) scale(1.12); }
+  .thumb { position:absolute; top:-110px; left:50%; width:90px; height:112px; border-radius:10px; overflow:hidden; border:2px solid #f5e7df; box-shadow:0 18px 38px rgba(0,0,0,.25); opacity:0; transform:translate(-50%,10px) scale(.5) rotate(-6deg); pointer-events:none; transition:all .35s cubic-bezier(.34,1.56,.64,1); }
+  .ch:hover .thumb { opacity:1; transform:translate(-50%,0) scale(1) rotate(5deg); }
+  .thumb img { width:100%; height:100%; object-fit:cover; }
+</style>
+</head>
+<body>
+<button id="kick" style="padding:8px 16px;border-radius:999px;background:#1f1d1d;color:#f5e7df;border:0;cursor:pointer;margin-bottom:20px;">Scroll Impulse ✦</button>
+<div id="list"></div>
+<script>
+const ITEMS = [
+  ['Memories of Ghibli','2026','https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=400&auto=format&fit=crop'],
+  ['Mirage','2025','https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=400&auto=format&fit=crop'],
+  ['Pulse Festival','2025','https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=400&auto=format&fit=crop']
+];
+const springs=[];
+ITEMS.forEach(([t,y,img])=>{
+  const row=document.createElement('div'); row.className='row';
+  const wrap=document.createElement('div');
+  const spans=[...t].map((c,idx)=>{
+    const s=document.createElement('span'); s.className='ch'; s.textContent=c===' '?'\u00A0':c;
+    if(c!==' '){
+      s.innerHTML=`${c}<span class="thumb"><img src="${img}"></span>`;
+      const st={dy:0,vy:0,w:.7+Math.random()*.6,el:s}; springs.push(st);
+      s.onmouseenter=()=>spans.forEach((o,j)=>{ if(j!==idx) o.style.transform=`translateX(${Math.sign(j-idx)*Math.max(0,18-Math.abs(j-idx)*4)}px)`; });
+      s.onmouseleave=()=>spans.forEach(o=>{ if(!o.matches(':hover')) o.style.transform=''; });
+    }
+    wrap.appendChild(s); return s;
+  });
+  row.append(wrap, Object.assign(document.createElement('span'),{textContent:y,style:'opacity:.6'}));
+  document.getElementById('list').appendChild(row);
+});
+document.getElementById('kick').onclick=()=>springs.forEach(s=>s.vy+=(Math.random()-.5)*14*s.w);
+(function loop(){springs.forEach(s=>{s.vy=(s.vy-s.dy*.14)*.84;s.dy+=s.vy;s.el.style.translate=`0 ${s.dy.toFixed(1)}px`;});requestAnimationFrame(loop);})();
+</script>
+</body>
+</html>

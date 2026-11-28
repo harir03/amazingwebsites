@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scroll Text Distortion — Guillaume Zhu</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #1f1d1d; color: #f5e7df; display: grid; place-items: center; min-height: 100vh; }
+  .stage { position: relative; width: min(92vw, 900px); height: 480px; border-radius: 18px; overflow: hidden; display: grid; place-items: center; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .curtain { position: absolute; top: 0; bottom: 0; width: 14%; background: #1f1d1d; z-index: 2; transition: width .5s cubic-bezier(.22,1,.36,1); }
+  .curtain.l { left: 0; } .curtain.r { right: 0; }
+  .word { position: relative; z-index: 3; text-align: center; }
+  h2 { font-size: clamp(2.8rem, 7vw, 5.5rem); margin: 0; color: transparent; -webkit-text-stroke: 1.5px #f5e7df; transition: color .3s; cursor: pointer; }
+  h2:hover { color: #f5e7df; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas id="gl"></canvas>
+  <div class="curtain l"></div>
+  <div class="curtain r"></div>
+  <div class="word">
+    <div style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.75;margin-bottom:8px;">Today I bridge</div>
+    <h2>the two.</h2>
+  </div>
+</div>
+<script>
+const canvas = document.getElementById('gl');
+const stage = document.getElementById('stage');
+const gl = canvas.getContext('webgl');
+const vs = `attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
+const fs = `precision highp float;uniform sampler2D u_img;uniform vec2 u_res,u_m,u_vel;uniform float u_t,u_str;varying vec2 v;
+void main(){
+  vec2 d=v-u_m; d.x*=u_res.x/max(1.,u_res.y);
+  float inf=smoothstep(.38,0.,length(d));
+  vec2 idle=vec2(sin(v.y*5.+u_t),cos(v.x*20.-u_t*.7))*.008;
+  vec2 uv=v+idle-u_vel*inf*u_str;
+  gl_FragColor=texture2D(u_img,clamp((uv-.5)/1.05+.5,0.,1.));
+}`;
+const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x;};
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const off=document.createElement('canvas');off.width=900;off.height=480;const cx=off.getContext('2d');
+const g=cx.createLinearGradient(0,0,900,480);g.addColorStop(0,'#f6c177');g.addColorStop(.5,'#9b7cff');g.addColorStop(1,'#ff6b4a');
+cx.fillStyle=g;cx.fillRect(0,0,900,480);cx.fillStyle='#1f1d1d';cx.beginPath();cx.arc(310,240,120,0,7);cx.arc(590,240,120,0,7);cx.fill();
+const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,1);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,off);
+const st={x:.5,y:.5,sx:.5,sy:.5,lx:.5,ly:.5,vx:0,vy:0,s:0,in:0};
+stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();st.x=(e.clientX-r.left)/r.width;st.y=1-(e.clientY-r.top)/r.height;st.in=1;});
+stage.addEventListener('pointerleave',()=>st.in=0);
+const tick=n=>{
+  if(canvas.width!==stage.clientWidth||canvas.height!==stage.clientHeight){canvas.width=stage.clientWidth;canvas.height=stage.clientHeight;gl.viewport(0,0,canvas.width,canvas.height);}
+  st.sx+=(st.x-st.sx)*.12;st.sy+=(st.y-st.sy)*.12;st.vx+=((st.sx-st.lx)*4-st.vx)*.2;st.vy+=((st.sy-st.ly)*4-st.vy)*.2;st.lx=st.sx;st.ly=st.sy;
+  st.s+=((st.in?Math.min(1,Math.hypot(st.vx,st.vy)*6):0)-st.s)*.1;
+  gl.uniform2f(gl.getUniformLocation(pr,'u_res'),canvas.width,canvas.height);
+  gl.uniform2f(gl.getUniformLocation(pr,'u_m'),st.sx,st.sy);
+  gl.uniform2f(gl.getUniformLocation(pr,'u_vel'),st.vx,st.vy);
+  gl.uniform1f(gl.getUniformLocation(pr,'u_t'),n/1000);
+  gl.uniform1f(gl.getUniformLocation(pr,'u_str'),st.s);
+  gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(tick);
+};requestAnimationFrame(tick);
+</script>
+</body>
+</html>

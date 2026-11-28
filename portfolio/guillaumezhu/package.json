@@ -1,0 +1,14 @@
+{
+  "name": "guillaumezhu-clone",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 3017 --open",
+    "build": "vite build",
+    "preview": "vite preview --port 3017"
+  },
+  "devDependencies": {
+    "vite": "^5.4.2"
+  }
+}
