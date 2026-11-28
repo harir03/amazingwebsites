@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adrien Lamy — Creative Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #ff0b36;
+      --ink: #0e0e0e;
+      --paper: #ffffff;
+      --pink: #f692ff;
+      --ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.is-dark {
+      --paper: #121114;
+      --ink: #f8f6f9;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--red);
+      color: var(--ink);
+      font-family: 'Space Grotesk', sans-serif;
+      user-select: none;
+    }
+
+    /* Fullscreen WebGL Mosaic Flow Canvas */
+    #glStage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 1;
+      cursor: grab;
+    }
+    #glStage:active { cursor: grabbing; }
+
+    /* Top Chrome Bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      padding: 22px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .topbar > * { pointer-events: auto; }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(14, 14, 14, 0.86);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      transition: transform 0.25s var(--ease-elastic), background 0.2s ease;
+    }
+    .badge-pill:hover { transform: scale(1.04) translateY(-1px); background: #000; }
+
+    .action-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Scribble Hint Tags */
+    .scribbles {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .scribble-tag {
+      position: absolute;
+      color: rgba(255, 255, 255, 0.9);
+      font-family: 'Bangers', cursive;
+      font-size: 26px;
+      letter-spacing: 0.08em;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+      transform: rotate(-8deg);
+      animation: floatHint 3.2s ease-in-out infinite;
+    }
+    @keyframes floatHint {
+      0%, 100% { transform: translateY(0px) rotate(-8deg); }
+      50% { transform: translateY(-7px) rotate(-5deg); }
+    }
+
+    /* Bottom Status HUD */
+    .bottom-hud {
+      position: fixed;
+      bottom: 24px;
+      left: 28px;
+      right: 28px;
+      z-index: 40;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .bottom-hud > * { pointer-events: auto; }
+
+    .expression-bar {
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(14, 14, 14, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+    }
+    .expr-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.72);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .expr-btn.is-active, .expr-btn:hover {
+      background: var(--red);
+      color: #fff;
+    }
+
+    /* Sliding Right Side Panel */
+    .side-panel {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      bottom: 14px;
+      width: min(500px, calc(100vw - 28px));
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 26px;
+      border: 3px solid #0e0e0e;
+      box-shadow: -12px 24px 70px rgba(0, 0, 0, 0.35);
+      z-index: 60;
+      transform: translateX(calc(100% + 40px));
+      transition: transform 0.6s var(--ease-out);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .side-panel.is-open { transform: translateX(0); }
+
+    .side-panel__head {
+      padding: 22px 26px;
+      border-bottom: 2px solid rgba(128, 128, 128, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .side-panel__body {
+      padding: 24px 26px 40px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Elastic Squish Characters */
+    .squish-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 0;
+      border-bottom: 1.5px solid rgba(128, 128, 128, 0.15);
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+    .squish-word {
+      display: inline-flex;
+      flex-wrap: wrap;
+      font-family: 'Bangers', cursive;
+      font-size: 30px;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .squish-char {
+      display: inline-block;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.15s ease;
+    }
+    .squish-link:hover .squish-char {
+      color: var(--red);
+    }
+
+    .copied-toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: #0e0e0e;
+      color: var(--pink);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 90;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .copied-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Phone Frame Modal */
+    .phone-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(14, 14, 14, 0.72);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .phone-modal.is-open { display: flex; }
+    .phone-device {
+      width: 340px;
+      max-width: 92vw;
+      background: #0e0e0e;
+      border-radius: 42px;
+      padding: 14px;
+      border: 3px solid #2b2b30;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.6);
+      color: #fff;
+      animation: popIn 0.4s var(--ease-elastic);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.86) translateY(20px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="glStage"></canvas>
+
+  <div class="scribbles">
+    <div class="scribble-tag" style="top:18%;left:11%;">CLICK FACE ↵</div>
+    <div class="scribble-tag" style="bottom:20%;left:14%;transform:rotate(6deg);">SWIPE TO REVEAL SKULL ↗</div>
+  </div>
+
+  <header class="topbar">
+    <button class="badge-pill" id="modeToggleBtn">
+      <span id="modeDot" style="width:10px;height:10px;border-radius:999px;background:#ff0b36;"></span>
+      <span id="modeLabel">MODE: OPENING SKULL INTRO</span>
+    </button>
+
+    <div class="action-cluster">
+      <button class="badge-pill" id="themeBtn" title="Switch Side Panel Theme">◐ LIGHT/DARK</button>
+      <button class="badge-pill" id="emailBtn" title="Copy Email">hey@adrienlamy.fr</button>
+      <button class="badge-pill" id="panelToggleBtn" style="background:var(--pink);color:#0e0e0e;border-color:#0e0e0e;">
+        PROJECTS (10) ☰
+      </button>
+    </div>
+  </header>
+
+  <div class="bottom-hud">
+    <div class="expression-bar" role="group" aria-label="Puppet Mouth Expressions">
+      <button class="expr-btn is-active" data-expr="default">Default</button>
+      <button class="expr-btn" data-expr="laugh">Laugh</button>
+      <button class="expr-btn" data-expr="wow">Wow</button>
+      <button class="expr-btn" data-expr="meh">Meh</button>
+      <button class="expr-btn" data-expr="pout">Pout</button>
+    </div>
+
+    <div class="badge-pill" style="pointer-events:auto;" id="triggerShockBtn">
+      ⚡ Burst Skull Portal
+    </div>
+  </div>
+
+  <div class="copied-toast" id="copiedToast">Copied hey@adrienlamy.fr!</div>
+
+  <!-- Sliding About & 10 Projects Side Panel -->
+  <aside class="side-panel" id="sidePanel" aria-label="About and Works">
+    <div class="side-panel__head">
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;opacity:0.55;">Interactive Creative Dev</div>
+        <h2 style="font-family:'Bangers',cursive;font-size:34px;letter-spacing:0.04em;margin:2px 0 0;">ADRIEN LAMY</h2>
+      </div>
+      <button id="closePanelBtn" style="width:38px;height:38px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;font-weight:700;cursor:pointer;">✕</button>
+    </div>
+
+    <div class="side-panel__body">
+      <p style="font-size:14px;line-height:1.65;margin:0 0 22px;opacity:0.86;">
+        French Creative Developer crafting expressive WebGL toys, character-led interfaces, and elastic interactions for culture, gaming, and luxury brands.
+      </p>
+
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--red);font-weight:700;margin-bottom:8px;">
+        What am I doing — Selected Works
+      </div>
+      <div id="squishList"></div>
+    </div>
+  </aside>
+
+  <!-- Phone Frame Project Modal -->
+  <div class="phone-modal" id="phoneModal" role="dialog" aria-modal="true">
+    <div class="phone-device">
+      <div style="display:flex;justify-content:center;padding:4px 0 12px;">
+        <div style="width:76px;height:18px;border-radius:999px;background:#1d1d22;"></div>
+      </div>
+      <div style="border-radius:26px;overflow:hidden;background:#18181c;">
+        <img id="phoneImg" src="" alt="" style="width:100%;height:340px;object-fit:cover;display:block;" />
+        <div style="padding:20px;">
+          <div id="phoneRole" style="font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;color:#f692ff;margin-bottom:6px;"></div>
+          <h3 id="phoneTitle" style="font-family:'Bangers',cursive;font-size:32px;letter-spacing:0.04em;margin:0 0 8px;"></h3>
+          <p id="phoneDesc" style="font-size:13px;line-height:1.5;color:rgba(255,255,255,0.78);margin:0 0 16px;"></p>
+          <button id="closePhoneBtn" style="width:100%;padding:11px;border-radius:999px;border:none;background:var(--red);color:#fff;font-weight:700;cursor:pointer;">Close Showcase ✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PROJECTS = [
+      { name: "INHERITED", role: "Interactive Experience · Three.js", img: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=700&auto=format&fit=crop", desc: "Real-time atmospheric WebGL narrative experience with spatialized particle lighting." },
+      { name: "Melius", role: "Creative Dev · Motion System", img: "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=700&auto=format&fit=crop", desc: "Editorial showcase with sculptural scroll transitions and custom GLSL displacement." },
+      { name: "Blast Explore", role: "WebGL World · Shaders", img: "https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?q=80&w=700&auto=format&fit=crop", desc: "Gamified Web3 discovery hub with spring-loaded physics tiles and shader backdrops." },
+      { name: "Claynosaurz", role: "Character Playground · WebGL", img: "https://images.unsplash.com/photo-1614729939124-032f0b56c9ce?q=80&w=700&auto=format&fit=crop", desc: "Tactile clay-shaded interactive world featuring reactive characters and sound toys." },
+      { name: "Myli.io", role: "Brand Launch · GSAP", img: "https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=700&auto=format&fit=crop", desc: "Kinetic typography flagship with responsive fluid cursors and page curtains." },
+      { name: "The Maison of All Victories", role: "Interactive Archive", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=700&auto=format&fit=crop", desc: "Digital exhibition blending editorial stories with 3D trophy inspection." },
+      { name: "Virgin Galactic", role: "Orbital Launch · Three.js", img: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=700&auto=format&fit=crop", desc: "Spaceflight telemetry visualization and panoramic cockpit camera transitions." },
+      { name: "Sprite X Marvel", role: "Campaign · Comic UI", img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=700&auto=format&fit=crop", desc: "Halftone comic-book WebGL shader experience built for global interactive campaign." },
+      { name: "Dept Pioneer", role: "Digital Flagship", img: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=700&auto=format&fit=crop", desc: "Experimental studio reel showcasing micro-interactions and GPU post-processing." },
+      { name: "Copie Double", role: "Art Direction & Code", img: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=700&auto=format&fit=crop", desc: "Minimalist studio showcase built around split-canvas typography and instant feedback." }
+    ];
+
+    // Build Elastic Squish Project Rows
+    const squishList = document.getElementById('squishList');
+    const phoneModal = document.getElementById('phoneModal');
+    PROJECTS.forEach((p, idx) => {
+      const a = document.createElement('div');
+      a.className = 'squish-link';
+      const word = document.createElement('div');
+      word.className = 'squish-word';
+      [...p.name].forEach((ch, ci) => {
+        const sp = document.createElement('span');
+        sp.className = 'squish-char';
+        sp.textContent = ch === ' ' ? '\u00A0' : ch;
+        sp.style.transitionDelay = `${ci * 18}ms`;
+        word.appendChild(sp);
+      });
+      a.addEventListener('pointerenter', () => {
+        [...word.children].forEach((sp, ci) => {
+          sp.style.transform = `scaleX(0.68) translateX(${12 + ci * 0.4}px)`;
+          setTimeout(() => { if (a.matches(':hover')) sp.style.transform = 'scaleX(1) translateX(8px)'; }, 120 + ci * 15);
+        });
+      });
+      a.addEventListener('pointerleave', () => {
+        [...word.children].forEach((sp) => { sp.style.transform = ''; });
+      });
+      a.addEventListener('click', () => {
+        document.getElementById('phoneImg').src = p.img;
+        document.getElementById('phoneRole').textContent = `${String(idx + 1).padStart(2, '0')} · ${p.role}`;
+        document.getElementById('phoneTitle').textContent = p.name;
+        document.getElementById('phoneDesc').textContent = p.desc;
+        phoneModal.classList.add('is-open');
+      });
+      const num = document.createElement('span');
+      num.textContent = `0${idx + 1}`.slice(-2);
+      num.style.cssText = 'font-family:"JetBrains Mono",monospace;font-size:12px;opacity:0.45;';
+      a.append(word, num);
+      squishList.appendChild(a);
+    });
+
+    document.getElementById('closePhoneBtn').addEventListener('click', () => phoneModal.classList.remove('is-open'));
+    phoneModal.addEventListener('click', (e) => { if (e.target === phoneModal) phoneModal.classList.remove('is-open'); });
+
+    const sidePanel = document.getElementById('sidePanel');
+    document.getElementById('panelToggleBtn').addEventListener('click', () => sidePanel.classList.toggle('is-open'));
+    document.getElementById('closePanelBtn').addEventListener('click', () => sidePanel.classList.remove('is-open'));
+    document.getElementById('themeBtn').addEventListener('click', () => document.body.classList.toggle('is-dark'));
+
+    document.getElementById('emailBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText('hey@adrienlamy.fr').catch(() => {});
+      const t = document.getElementById('copiedToast');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1800);
+    });
+
+    // ---------------------------------------------------------
+    // 2.5D LAYERED SKULL & ADRIEN PUPPET RIGS + WEBGL MOSAIC SHADER
+    // ---------------------------------------------------------
+    let expression = 'default';
+    let skullBaseMode = true; // Starts as Opening Skull Intro!
+    let wipeProgress = 0; // 0 = Skull primary / 1 = Adrien primary via mobileWipe or flow trail
+    let jawOpen = 0;
+    let blinkAmount = 0;
+    const pointer = { tx: 0.5, ty: 0.5, sx: 0.5, sy: 0.5, vx: 0, vy: 0, lx: 0.5, ly: 0.5, dragging: false };
+
+    document.querySelectorAll('.expr-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        expression = btn.dataset.expr;
+        skullBaseMode = false;
+        updateModeUI();
+        document.querySelectorAll('.expr-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+      });
+    });
+
+    function updateModeUI() {
+      document.getElementById('modeLabel').textContent = skullBaseMode ? 'MODE: OPENING SKULL INTRO' : 'MODE: ADRIEN PUPPET';
+      document.getElementById('modeDot').style.background = skullBaseMode ? '#ff0b36' : '#f692ff';
+    }
+
+    document.getElementById('modeToggleBtn').addEventListener('click', () => {
+      skullBaseMode = !skullBaseMode;
+      updateModeUI();
+    });
+
+    // Dual offscreen Canvas 2D puppet layers (rendered cleanly -> fed into WebGL subComposition mosaic shader!)
+    const skullCanvas = document.createElement('canvas');
+    const adrienCanvas = document.createElement('canvas');
+    const flowCanvas = document.createElement('canvas');
+    flowCanvas.width = 256; flowCanvas.height = 144;
+    const fCtx = flowCanvas.getContext('2d');
+    fCtx.fillStyle = '#000';
+    fCtx.fillRect(0, 0, 256, 144);
+
+    function drawSkullScene(w, h, t) {
+      if (skullCanvas.width !== w || skullCanvas.height !== h) { skullCanvas.width = w; skullCanvas.height = h; }
+      const ctx = skullCanvas.getContext('2d');
+      ctx.fillStyle = '#ff0b36';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.52;
+      const sc = Math.min(w, h) / 680;
+      const ox = (pointer.sx - 0.5) * 44 * sc;
+      const oy = (0.5 - pointer.sy) * 34 * sc;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(sc, sc);
+
+      // Animated Flame Halo behind Skull (6-frame stepped comic flame rhythm)
+      const frame = Math.floor(t * 10) % 6;
+      for (let i = 0; i < 9; i++) {
+        const ang = (i - 4) * 0.34 + Math.sin(frame + i) * 0.08;
+        const r = 170 + (i % 2) * 38;
+        ctx.save();
+        ctx.translate(ox * 0.4, oy * 0.4 - 40);
+        ctx.rotate(ang);
+        ctx.fillStyle = i % 2 === 0 ? '#0e0e0e' : '#ff6a85';
+        ctx.beginPath();
+        ctx.moveTo(-26, 0);
+        ctx.quadraticCurveTo(0, -r - 45 * Math.sin(t * 6 + i), 26, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Chattering Lower Jaw (parallax layer)
+      const jawDrop = jawOpen * 32 + Math.abs(Math.sin(t * 3.1)) * 4;
+      ctx.save();
+      ctx.translate(ox * 0.75, oy * 0.75 + 95 + jawDrop);
+      ctx.fillStyle = '#f5f2ed';
+      ctx.strokeStyle = '#0e0e0e';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.roundRect(-72, -18, 144, 86, [14, 14, 40, 40]);
+      ctx.fill();
+      ctx.stroke();
+      // Lower teeth
+      ctx.fillStyle = '#0e0e0e';
+      for (let tx = -44; tx <= 44; tx += 22) {
+        ctx.fillRect(tx - 4, -18, 8, 22);
+      }
+      ctx.restore();
+
+      // Main Cranium Dome
+      ctx.save();
+      ctx.translate(ox, oy - 18);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0e0e0e';
+      ctx.lineWidth = 11;
+      ctx.beginPath();
+      ctx.arc(0, -20, 128, Math.PI * 0.88, Math.PI * 0.12, false);
+      ctx.lineTo(108, 72);
+      ctx.lineTo(78, 102);
+      ctx.lineTo(-78, 102);
+      ctx.lineTo(-108, 72);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Cheekbone comic shading lines
+      ctx.strokeStyle = '#ff0b36';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-104, 48); ctx.lineTo(-76, 60); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(104, 48); ctx.lineTo(76, 60); ctx.stroke();
+
+      // Deep Eye Sockets + Glowing Core
+      [-48, 48].forEach((ex, idx) => {
+        ctx.save();
+        ctx.translate(ex + ox * 0.25, 16 + oy * 0.25);
+        ctx.fillStyle = '#0e0e0e';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 32, 36, idx === 0 ? -0.15 : 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        // Crimson spark inside eye
+        ctx.fillStyle = '#ff0b36';
+        ctx.beginPath();
+        ctx.arc(ox * 0.18, oy * 0.18, 7 + Math.sin(t * 7) * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Nasal Cavity
+      ctx.fillStyle = '#0e0e0e';
+      ctx.beginPath();
+      ctx.moveTo(ox * 0.22, 46 + oy * 0.2);
+      ctx.lineTo(-16 + ox * 0.22, 76 + oy * 0.2);
+      ctx.lineTo(16 + ox * 0.22, 76 + oy * 0.2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Upper Teeth
+      for (let tx = -48; tx <= 48; tx += 24) {
+        ctx.fillRect(tx - 5, 84, 10, 20);
+      }
+
+      // Label Stamp
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.font = '700 18px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('01 · OPENING SKULL INTRO', 0, -172);
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function drawAdrienScene(w, h, t) {
+      if (adrienCanvas.width !== w || adrienCanvas.height !== h) { adrienCanvas.width = w; adrienCanvas.height = h; }
+      const ctx = adrienCanvas.getContext('2d');
+      ctx.fillStyle = '#141318';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle pink halftone studio aura
+      const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, Math.min(w, h) * 0.45);
+      grad.addColorStop(0, 'rgba(246,146,255,0.22)');
+      grad.addColorStop(1, 'rgba(20,19,24,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.52;
+      const sc = Math.min(w, h) / 680;
+      const ox = (pointer.sx - 0.5) * 40 * sc;
+      const oy = (0.5 - pointer.sy) * 30 * sc;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(sc, sc);
+
+      // Hair Back Volume
+      ctx.save();
+      ctx.translate(ox * 0.7, oy * 0.7 - 65);
+      ctx.fillStyle = '#0e0e0e';
+      ctx.beginPath();
+      ctx.arc(0, 0, 145, Math.PI * 0.9, Math.PI * 0.1, false);
+      ctx.fill();
+      ctx.restore();
+
+      // Ears
+      [-115, 115].forEach((ex) => {
+        ctx.fillStyle = '#f8d2b6';
+        ctx.strokeStyle = '#0e0e0e';
+        ctx.lineWidth = 9;
+        ctx.beginPath();
+        ctx.arc(ex + ox * 0.65, 16 + oy * 0.65, 26, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      });
+
+      // Head Base
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.fillStyle = '#ffe0c4';
+      ctx.strokeStyle = '#0e0e0e';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.roundRect(-110, -110, 220, 230, 100);
+      ctx.fill();
+      ctx.stroke();
+
+      // Glasses & Blinking Eyes
+      const eyeH = Math.max(2, 24 * (1 - blinkAmount));
+      [-42, 42].forEach((ex) => {
+        ctx.fillStyle = '#0e0e0e';
+        ctx.beginPath();
+        ctx.ellipse(ex + ox * 0.25, -4 + oy * 0.2, 13, eyeH, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#f692ff';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(ex - 32 + ox * 0.12, -26 + oy * 0.12, 64, 44);
+      });
+      ctx.beginPath(); ctx.moveTo(-10 + ox * 0.12, -4 + oy * 0.12); ctx.lineTo(10 + ox * 0.12, -4 + oy * 0.12); ctx.stroke();
+
+      // Dynamic Mouth Expressions
+      ctx.strokeStyle = '#0e0e0e';
+      ctx.fillStyle = '#ff0b36';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      const mx = ox * 0.18, my = 56 + oy * 0.18;
+      if (expression === 'laugh') {
+        ctx.arc(mx, my - 6, 36, 0, Math.PI);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (expression === 'wow') {
+        ctx.ellipse(mx, my + 4, 18, 24, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      } else if (expression === 'meh') {
+        ctx.moveTo(mx - 28, my + 8); ctx.lineTo(mx + 28, my - 2); ctx.stroke();
+      } else if (expression === 'pout') {
+        ctx.arc(mx, my + 20, 26, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+      } else {
+        ctx.arc(mx, my - 4, 28, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      }
+
+      // Stylized Comic Hair Front Sweeps
+      ctx.fillStyle = '#0e0e0e';
+      ctx.beginPath();
+      ctx.moveTo(-114, -55);
+      ctx.quadraticCurveTo(-50, -145, 35, -138);
+      ctx.quadraticCurveTo(122, -125, 114, -45);
+      ctx.quadraticCurveTo(45, -85, -15, -62);
+      ctx.quadraticCurveTo(-70, -82, -114, -55);
+      ctx.fill();
+
+      ctx.fillStyle = '#f692ff';
+      ctx.font = '700 18px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`02 · ADRIEN PUPPET [${expression.toUpperCase()}]`, 0, -172);
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // WebGL Canvas (Mosaic Reveal Shader)
+    const glCanvas = document.getElementById('glStage');
+    const gl = glCanvas.getContext('webgl');
+    const vs = `attribute vec2 p; varying vec2 vUv; void main(){ vUv = p*0.5+0.5; gl_Position=vec4(p,0.0,1.0); }`;
+    const fs = `precision highp float;
+      uniform sampler2D uTexA, uTexB, uFlow;
+      uniform vec2 uRes;
+      uniform float uTime;
+      varying vec2 vUv;
+      float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123); }
+      void main(){
+        vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
+        float mx = 28.0;
+        float my = floor(mx * uRes.y / max(1.0, uRes.x));
+        vec2 cellUv = floor(vUv * vec2(mx, my)) / vec2(mx, my);
+        vec2 fl = texture2D(uFlow, vec2(cellUv.x, 1.0 - cellUv.y)).rg;
+        float strength = clamp(length(fl) * 1.4, 0.0, 1.0);
+        float dither = step(hash(cellUv + fract(uTime * 0.15)) * 0.45, strength);
+        vec4 colA = texture2D(uTexA, uv);
+        vec4 colB = texture2D(uTexB, uv);
+        gl_FragColor = mix(colA, colB, dither * strength);
+      }`;
+    const compSh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compSh(gl.VERTEX_SHADER, vs));
+    gl.attachShader(prog, compSh(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+    const aLoc = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(aLoc);
+    gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+
+    const makeTex = (unit) => {
+      const t = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      return t;
+    };
+    const texA = makeTex(0), texB = makeTex(1), texFlow = makeTex(2);
+    gl.uniform1i(gl.getUniformLocation(prog, 'uTexA'), 0);
+    gl.uniform1i(gl.getUniformLocation(prog, 'uTexB'), 1);
+    gl.uniform1i(gl.getUniformLocation(prog, 'uFlow'), 2);
+
+    const titles = ['Adrien Lamy — Boo!', 'Adrien Lamy — Grabbed!', 'Adrien Lamy — Creative Dev'];
+    window.addEventListener('pointermove', (e) => {
+      pointer.tx = e.clientX / window.innerWidth;
+      pointer.ty = e.clientY / window.innerHeight;
+      if (pointer.dragging) document.title = titles[1];
+    });
+    glCanvas.addEventListener('pointerdown', () => {
+      pointer.dragging = true;
+      jawOpen = 1;
+      document.title = titles[0];
+    });
+    window.addEventListener('pointerup', () => {
+      pointer.dragging = false;
+      document.title = titles[2];
+    });
+    glCanvas.addEventListener('click', () => {
+      const order = ['default', 'laugh', 'wow', 'meh', 'pout'];
+      expression = order[(order.indexOf(expression) + 1) % order.length];
+      document.querySelectorAll('.expr-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.expr === expression));
+    });
+
+    document.getElementById('triggerShockBtn').addEventListener('click', () => {
+      fCtx.fillStyle = 'rgba(255,255,255,0.95)';
+      fCtx.beginPath(); fCtx.arc(128, 72, 95, 0, Math.PI * 2); fCtx.fill();
+    });
+
+    let lastBlink = performance.now();
+    function loop(now) {
+      const t = now / 1000;
+      const w = window.innerWidth, h = window.innerHeight;
+      if (glCanvas.width !== w || glCanvas.height !== h) {
+        glCanvas.width = w; glCanvas.height = h;
+        gl.viewport(0, 0, w, h);
+      }
+      pointer.sx += (pointer.tx - pointer.sx) * 0.14;
+      pointer.sy += (pointer.ty - pointer.sy) * 0.14;
+      const speed = Math.hypot(pointer.sx - pointer.lx, pointer.sy - pointer.ly);
+      pointer.lx = pointer.sx; pointer.ly = pointer.sy;
+      jawOpen = Math.max(0, jawOpen * 0.88);
+
+      if (now - lastBlink > 3200) { lastBlink = now; }
+      const bElapsed = now - lastBlink;
+      blinkAmount = bElapsed < 140 ? Math.sin((bElapsed / 140) * Math.PI) : 0;
+
+      // Dissipate flowmap and stamp brush where cursor moves
+      fCtx.fillStyle = 'rgba(0,0,0,0.06)';
+      fCtx.fillRect(0, 0, 256, 144);
+      const radius = 16 + Math.min(34, speed * 500);
+      if (speed > 0.002 || pointer.dragging) {
+        const gr = fCtx.createRadialGradient(pointer.sx * 256, pointer.sy * 144, 2, pointer.sx * 256, pointer.sy * 144, radius);
+        gr.addColorStop(0, 'rgba(255,255,255,0.88)');
+        gr.addColorStop(1, 'rgba(255,255,255,0)');
+        fCtx.fillStyle = gr;
+        fCtx.beginPath(); fCtx.arc(pointer.sx * 256, pointer.sy * 144, radius, 0, Math.PI * 2); fCtx.fill();
+      }
+
+      drawSkullScene(w, h, t);
+      drawAdrienScene(w, h, t);
+
+      const primary = skullBaseMode ? skullCanvas : adrienCanvas;
+      const reveal = skullBaseMode ? adrienCanvas : skullCanvas;
+
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texA);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, primary);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texB);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, reveal);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, texFlow);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, flowCanvas);
+
+      gl.uniform2f(gl.getUniformLocation(prog, 'uRes'), w, h);
+      gl.uniform1f(gl.getUniformLocation(prog, 'uTime'), t);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

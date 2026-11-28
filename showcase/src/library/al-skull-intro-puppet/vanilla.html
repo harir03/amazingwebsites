@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Opening Skull Intro — Adrien Lamy</title>
+<style>
+  body { margin:0; background:#ff0b36; height:100vh; overflow:hidden; font-family:monospace; }
+  canvas { width:100vw; height:100vh; display:block; cursor:crosshair; }
+  .bar { position:fixed; top:16px; left:16px; z-index:10; }
+  button { padding:8px 14px; border-radius:999px; border:1px solid #fff3; background:#0e0e0e; color:#fff; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="bar"><button id="flip">Toggle Skull / Puppet</button></div>
+<canvas id="c"></canvas>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+let skull=true, px=.5, py=.5, jaw=0;
+document.getElementById('flip').onclick=()=>skull=!skull;
+c.onpointermove=e=>{px=e.clientX/innerWidth; py=e.clientY/innerHeight;};
+c.onpointerdown=()=>jaw=1;
+function draw(){
+  c.width=innerWidth; c.height=innerHeight;
+  ctx.fillStyle=skull?'#ff0b36':'#141318'; ctx.fillRect(0,0,c.width,c.height);
+  const cx=c.width/2, cy=c.height/2, ox=(px-.5)*40, oy=(.5-py)*30;
+  jaw*=.88;
+  ctx.save(); ctx.translate(cx+ox, cy+oy);
+  ctx.fillStyle=skull?'#fff':'#ffe0c4'; ctx.strokeStyle='#0e0e0e'; ctx.lineWidth=8;
+  ctx.beginPath(); ctx.arc(0,0,90,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  [-34,34].forEach(x=>{ctx.fillStyle='#0e0e0e';ctx.beginPath();ctx.arc(x+ox*.2,6+oy*.2,20,0,7);ctx.fill();});
+  if(skull){
+    ctx.fillStyle='#fff'; ctx.fillRect(-45,70+jaw*22,90,40);
+  }
+  ctx.restore();
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>

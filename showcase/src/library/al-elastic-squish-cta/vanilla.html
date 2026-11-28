@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Elastic Squish CTA — Adrien Lamy</title>
+<style>
+  body { margin:0; background:#fff; color:#0e0e0e; font-family:system-ui,sans-serif; padding:40px; }
+  .row { border-bottom:1.5px solid #eee; padding:14px 0; display:flex; justify-content:space-between; cursor:pointer; }
+  .ch { display:inline-block; font-size:28px; font-weight:800; transition:transform .46s cubic-bezier(.34,1.56,.64,1), color .18s; }
+  .row:hover .ch { color:#ff0b36; transform:scaleX(.84) translateX(10px); }
+</style>
+</head>
+<body>
+<div id="list"></div>
+<script>
+['INHERITED','Melius','Blast Explore','Claynosaurz','Virgin Galactic'].forEach(name=>{
+  const row=document.createElement('div'); row.className='row';
+  const word=document.createElement('div');
+  [...name].forEach((c,i)=>{
+    const s=document.createElement('span'); s.className='ch'; s.textContent=c===' '?'\u00A0':c;
+    s.style.transitionDelay=`${i*16}ms`;
+    word.appendChild(s);
+  });
+  row.append(word, Object.assign(document.createElement('span'),{textContent:'VIEW ↗',style:'opacity:.5'}));
+  document.getElementById('list').appendChild(row);
+});
+</script>
+</body>
+</html>
