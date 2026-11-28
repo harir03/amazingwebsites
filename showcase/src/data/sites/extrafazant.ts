@@ -36,53 +36,12 @@ export const extrafazant: WebsiteEntry = {
   palette: ["#0038FF", "#FF77CD", "#FEE897", "#101010"],
   components: [
     defineComponent(site, {
-      id: "ef-cursor-cards-hero",
-      name: "Velocity Tilt & Cycling Cursor Hero",
-      category: "hero",
-      summary:
-        "High-contrast editorial hero featuring a floating preview card that tracks pointer velocity with responsive rotational tilts and cycles through portfolio cases upon cumulative cursor distance.",
-      tags: ["cursor", "velocity", "tilt", "hero", "case switcher", "motion", "creative studio", "editorial"],
-      motionSpecs: {
-        engine: "GSAP",
-        easingCurve: POWER4_EASE,
-        easingSource: "gsap.quickTo(..., 'power4')",
-        duration: "0.8s lerp velocity tilt",
-        triggers: "hover",
-        notes: "Tracks cumulative pointer travel distance; every 220px of movement seamlessly transitions to the next case study thumbnail with velocity-proportional tilt rotation.",
-        parameters: {
-          "Card Follow Lerp": "quickTo 0.8s power4",
-          "Tilt Sensitivity": "Math.max(-12, Math.min(12, vx * 0.35))",
-          "Case Switch Threshold": "220px travel distance",
-        },
-      },
-      designTokens: {
-        fontFamilies: [SANS, SERIF],
-        originalFonts: ORIGINAL,
-        colors: COLORS,
-        materials: ["studio off-white backdrop", "electric blue pills", "glass blur badges"],
-      },
-      prompt: {
-        structure: [
-          "Top navigation bar with tilted monogram badge, brand label, and creative studio category pill.",
-          "Gigantic high-contrast headline: 'Brengt je merk in [beweging]' with contrasting italic serif accent on 'beweging'.",
-          "Floating cursor-following card that translates with quickTo lerp, tilts proportional to pointer delta X, and updates thumbnails on travel.",
-          "Bottom strip with client credential ticker and active case indicator.",
-        ],
-        fonts: [SANS + " for bold geometric headline", SERIF + " for expressive italic contrast"],
-        colors: "off-white #F4F4F4, obsidian #101010, electric blue #0038FF, hot pink #FF77CD",
-        entrance: "Header and headline fade and slide in with crisp timing.",
-        interaction: "Moving mouse across the canvas smoothly guides the floating preview card with velocity tilt and case cycling.",
-        polish: ["Subtle rotation limits clamped to [-12deg, 12deg]", "Backdrop blur on metadata tags"],
-        accessibility: ["Hides follower card on touch/coarse pointers", "High-contrast text tokens"],
-      },
-    }),
-    defineComponent(site, {
       id: "ef-pinned-stack-deck",
       name: "3D Perspective Card Stack Deck",
       category: "card-grid",
       summary:
         "Pinned 3D card deck with depth layering, continuous spinning SVG badge sticker, and interactive deck peeling transitions.",
-      tags: ["3D stack", "card deck", "perspective", "pinned", "sticker badge", "portfolio", "case study"],
+      tags: ["3D stack", "card deck", "case study", "perspective", "pinned", "portfolio", "sticker badge"],
       motionSpecs: {
         engine: "CSS",
         easingCurve: OSMO_EASE,
@@ -123,7 +82,7 @@ export const extrafazant: WebsiteEntry = {
       category: "card-grid",
       summary:
         "Physics-driven team grid where pointer velocity and entry trajectory impart angular momentum and rotational torque with elastic spring decay.",
-      tags: ["momentum", "inertia", "physics", "team", "elastic", "rotational torque", "tilt"],
+      tags: ["elastic", "inertia", "momentum", "physics", "rotational torque", "team", "tilt"],
       motionSpecs: {
         engine: "CSS",
         easingCurve: MOVE_EASE,
@@ -155,6 +114,47 @@ export const extrafazant: WebsiteEntry = {
         interaction: "Moving mouse onto cards creates real-time angular momentum; pointer leave springs back elastically.",
         polish: ["GPU-accelerated transforms (transform-gpu)", "Subtle hover photo scale"],
         accessibility: ["Semantic headings for each member", "Focus rings on interactive cards"],
+      },
+    }),
+    defineComponent(site, {
+      id: "ef-cursor-cards-hero",
+      name: "Velocity Tilt & Cycling Cursor Hero",
+      category: "hero",
+      summary:
+        "High-contrast editorial hero featuring a floating preview card that tracks pointer velocity with responsive rotational tilts and cycles through portfolio cases upon cumulative cursor distance.",
+      tags: ["case switcher", "creative studio", "cursor", "editorial", "hero", "motion", "tilt", "velocity"],
+      motionSpecs: {
+        engine: "GSAP",
+        easingCurve: POWER4_EASE,
+        easingSource: "gsap.quickTo(..., 'power4')",
+        duration: "0.8s lerp velocity tilt",
+        triggers: "hover",
+        notes: "Tracks cumulative pointer travel distance; every 220px of movement seamlessly transitions to the next case study thumbnail with velocity-proportional tilt rotation.",
+        parameters: {
+          "Card Follow Lerp": "quickTo 0.8s power4",
+          "Tilt Sensitivity": "Math.max(-12, Math.min(12, vx * 0.35))",
+          "Case Switch Threshold": "220px travel distance",
+        },
+      },
+      designTokens: {
+        fontFamilies: [SANS, SERIF],
+        originalFonts: ORIGINAL,
+        colors: COLORS,
+        materials: ["studio off-white backdrop", "electric blue pills", "glass blur badges"],
+      },
+      prompt: {
+        structure: [
+          "Top navigation bar with tilted monogram badge, brand label, and creative studio category pill.",
+          "Gigantic high-contrast headline: 'Brengt je merk in [beweging]' with contrasting italic serif accent on 'beweging'.",
+          "Floating cursor-following card that translates with quickTo lerp, tilts proportional to pointer delta X, and updates thumbnails on travel.",
+          "Bottom strip with client credential ticker and active case indicator.",
+        ],
+        fonts: [SANS + " for bold geometric headline", SERIF + " for expressive italic contrast"],
+        colors: "off-white #F4F4F4, obsidian #101010, electric blue #0038FF, hot pink #FF77CD",
+        entrance: "Header and headline fade and slide in with crisp timing.",
+        interaction: "Moving mouse across the canvas smoothly guides the floating preview card with velocity tilt and case cycling.",
+        polish: ["Subtle rotation limits clamped to [-12deg, 12deg]", "Backdrop blur on metadata tags"],
+        accessibility: ["Hides follower card on touch/coarse pointers", "High-contrast text tokens"],
       },
     }),
   ],

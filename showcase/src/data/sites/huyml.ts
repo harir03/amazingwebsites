@@ -33,47 +33,12 @@ export const huyPhan: WebsiteEntry = {
   palette: ["#f6f5f2", "#1e1e1e", "#0e2a47", "#b54434", "#6fa8dc"],
   components: [
     defineComponent(site, {
-      id: "hp-interactive-head-reveal",
-      name: "Interactive Cursor Head Reveal Spotlight",
-      category: "hero",
-      summary:
-        "Dual-pass procedural bust stage where pointer movement sweeps a circular clipping portal revealing glowing topographic contours and visor accents beneath a matte monochrome bust.",
-      tags: ["head reveal", "spotlight", "wireframe", "contour", "cursor", "huy phan"],
-      motionSpecs: {
-        engine: "Canvas 2D",
-        easingCurve: EASE,
-        easingSource: "cubic-bezier(0.22, 1, 0.36, 1)",
-        duration: "60fps damped cursor follow",
-        triggers: "hover",
-        notes: "Pointer movement tilts head layers and guides the circular reveal lens; idle mode orbits gently across the silhouette.",
-        parameters: {
-          "Lens Radius": "96px breathing",
-          "Mask Modes": "Sculpted | Topographic Wire",
-        },
-      },
-      designTokens: {
-        fontFamilies: [SERIF, SANS, MONO],
-        originalFonts: ORIGINAL,
-        colors: COLORS,
-        materials: ["matte obsidian #18181b", "topographic coral & cobalt wire"],
-      },
-      prompt: {
-        structure: ["Full-bleed portrait canvas with Invert Silhouette toggle pill and bottom editorial credit."],
-        fonts: [SERIF, MONO],
-        colors: "#18181b dark ground, coral #ff6b4a wireframe contours, #60a5fa rim highlights",
-        entrance: "Gentle orbiting spotlight when cursor is idle.",
-        interaction: "Move cursor across the head silhouette to reveal underlying wireframe geometry; click Invert Silhouette to swap layers.",
-        polish: ["Breathing lens outline", "Subtle cursor-tilt parallax"],
-        accessibility: ["Manual invert toggle button"],
-      },
-    }),
-    defineComponent(site, {
       id: "hp-draggable-project-stack",
       name: "Hinged 3D Magazine & Swatch Stack",
       category: "card-grid",
       summary:
         "Perspective book-spine stack fanning project covers around their left edge on scroll or click, synced with CenteredProjectInfoStack 3-swatch color palettes.",
-      tags: ["3d magazine", "hinge", "swatch palette", "copy email", "editorial"],
+      tags: ["3d magazine", "copy email", "editorial", "hinge", "swatch palette"],
       motionSpecs: {
         engine: "CSS",
         easingCurve: EASE,
@@ -100,6 +65,41 @@ export const huyPhan: WebsiteEntry = {
         interaction: "Scroll wheel or click pages to leaf through the stack; click hello@huyml.co to copy.",
         polish: ["Spine left-hinge transform", "Dynamic triad swatch preview"],
         accessibility: ["Direct click targets on every leaf"],
+      },
+    }),
+    defineComponent(site, {
+      id: "hp-interactive-head-reveal",
+      name: "Interactive Cursor Head Reveal Spotlight",
+      category: "hero",
+      summary:
+        "Dual-pass procedural bust stage where pointer movement sweeps a circular clipping portal revealing glowing topographic contours and visor accents beneath a matte monochrome bust.",
+      tags: ["contour", "cursor", "head reveal", "huy phan", "spotlight", "wireframe"],
+      motionSpecs: {
+        engine: "Canvas 2D",
+        easingCurve: EASE,
+        easingSource: "cubic-bezier(0.22, 1, 0.36, 1)",
+        duration: "60fps damped cursor follow",
+        triggers: "hover",
+        notes: "Pointer movement tilts head layers and guides the circular reveal lens; idle mode orbits gently across the silhouette.",
+        parameters: {
+          "Lens Radius": "96px breathing",
+          "Mask Modes": "Sculpted | Topographic Wire",
+        },
+      },
+      designTokens: {
+        fontFamilies: [SERIF, SANS, MONO],
+        originalFonts: ORIGINAL,
+        colors: COLORS,
+        materials: ["matte obsidian #18181b", "topographic coral & cobalt wire"],
+      },
+      prompt: {
+        structure: ["Full-bleed portrait canvas with Invert Silhouette toggle pill and bottom editorial credit."],
+        fonts: [SERIF, MONO],
+        colors: "#18181b dark ground, coral #ff6b4a wireframe contours, #60a5fa rim highlights",
+        entrance: "Gentle orbiting spotlight when cursor is idle.",
+        interaction: "Move cursor across the head silhouette to reveal underlying wireframe geometry; click Invert Silhouette to swap layers.",
+        polish: ["Breathing lens outline", "Subtle cursor-tilt parallax"],
+        accessibility: ["Manual invert toggle button"],
       },
     }),
   ],

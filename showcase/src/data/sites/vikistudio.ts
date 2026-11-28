@@ -37,7 +37,7 @@ export const vikiStudio: WebsiteEntry = {
       category: "particle-system",
       summary:
         "Rotating 3D spherical point cloud sampled via Fibonacci lattice with cursor curl vortex repulsion and live toggleable ASCII glyph, Bayer 4x4 dither, and raw particle passes.",
-      tags: ["character sphere", "bayer dither", "ascii", "curl noise", "point cloud", "viki studio"],
+      tags: ["ascii", "bayer dither", "character sphere", "curl noise", "point cloud", "viki studio"],
       motionSpecs: {
         engine: "Canvas 2D",
         easingCurve: EASE,
@@ -72,7 +72,7 @@ export const vikiStudio: WebsiteEntry = {
       category: "card-grid",
       summary:
         "Case study grid switching between perspective Volume 3D beveled cards reacting to cursor tilt and clean Flat 2D editorial layout.",
-      tags: ["3d bevel", "volume toggle", "cards", "grid", "perspective"],
+      tags: ["3d bevel", "cards", "grid", "perspective", "volume toggle"],
       motionSpecs: {
         engine: "CSS",
         easingCurve: EASE,

@@ -33,47 +33,12 @@ export const justineSoulie: WebsiteEntry = {
   palette: ["#f4f0ed", "#eb5c1b", "#8aafca", "#8c8080", "#2b2424"],
   components: [
     defineComponent(site, {
-      id: "js-curved-paper-carousel",
-      name: "Curved Parabolic Paper Image Carousel",
-      category: "card-grid",
-      summary:
-        "Infinite horizontal WebGL card carousel applying a viewport parabolic Z-curve (parabola(ndc.x)), cellulose paper normal texture, and interactive work selector.",
-      tags: ["curved carousel", "parabola", "webgl", "paper grain", "illustration", "justine soulie"],
-      motionSpecs: {
-        engine: "Canvas 2D",
-        easingCurve: EASE,
-        easingSource: "cubic-bezier(0.22, 1, 0.36, 1)",
-        duration: "Lerped momentum (factor 0.1)",
-        triggers: "scroll-scrub",
-        notes: "Cards dynamically scale and bow outward toward the center viewport plane via parabolic interpolation.",
-        parameters: {
-          "Parabola Curve": "4 * u * (1 - u)",
-          "Bump Range": "0.0 - 1.6",
-        },
-      },
-      designTokens: {
-        fontFamilies: [DISPLAY, SANS],
-        originalFonts: ORIGINAL,
-        colors: COLORS,
-        materials: ["warm paper #f4f0ed", "saturated gouache swatches"],
-      },
-      prompt: {
-        structure: ["Full-height warm paper stage with horizontal wrapped cards and bottom pill selectors."],
-        fonts: [DISPLAY, SANS],
-        colors: "#f4f0ed paper ground, #eb5c1b vermilion, #8aafca sky blue",
-        entrance: "Center card bows gently toward viewer.",
-        interaction: "Scroll wheel or click project pills to smoothly glide across the curved paper strip; adjust Parabola Bump slider.",
-        polish: ["Parabolic edge bow", "Soft cellulose drop shadows"],
-        accessibility: ["Direct pill navigation for all items"],
-      },
-    }),
-    defineComponent(site, {
       id: "js-weather-scene-switcher",
       name: "4-Weather Illustrated About Scene",
       category: "hero",
       summary:
         "Interactive atmospheric canvas transitioning between Day Sunbeams, Night Fireflies, Rainbow Sparkles, and Rainstorms alongside lightning zig-zag dividers.",
-      tags: ["weather", "particles", "illustration", "sky", "thunder divider", "about"],
+      tags: ["about", "illustration", "particles", "sky", "thunder divider", "weather"],
       motionSpecs: {
         engine: "Canvas 2D",
         easingCurve: EASE,
@@ -100,6 +65,41 @@ export const justineSoulie: WebsiteEntry = {
         interaction: "Select any of the 4 weather modes to transform sky palette and particle simulation.",
         polish: ["Lightning zig-zag SVG divider", "Organic glow fireflies"],
         accessibility: ["Clear icon + text weather labels"],
+      },
+    }),
+    defineComponent(site, {
+      id: "js-curved-paper-carousel",
+      name: "Curved Parabolic Paper Image Carousel",
+      category: "card-grid",
+      summary:
+        "Infinite horizontal WebGL card carousel applying a viewport parabolic Z-curve (parabola(ndc.x)), cellulose paper normal texture, and interactive work selector.",
+      tags: ["curved carousel", "illustration", "justine soulie", "paper grain", "parabola", "webgl"],
+      motionSpecs: {
+        engine: "Canvas 2D",
+        easingCurve: EASE,
+        easingSource: "cubic-bezier(0.22, 1, 0.36, 1)",
+        duration: "Lerped momentum (factor 0.1)",
+        triggers: "scroll-scrub",
+        notes: "Cards dynamically scale and bow outward toward the center viewport plane via parabolic interpolation.",
+        parameters: {
+          "Parabola Curve": "4 * u * (1 - u)",
+          "Bump Range": "0.0 - 1.6",
+        },
+      },
+      designTokens: {
+        fontFamilies: [DISPLAY, SANS],
+        originalFonts: ORIGINAL,
+        colors: COLORS,
+        materials: ["warm paper #f4f0ed", "saturated gouache swatches"],
+      },
+      prompt: {
+        structure: ["Full-height warm paper stage with horizontal wrapped cards and bottom pill selectors."],
+        fonts: [DISPLAY, SANS],
+        colors: "#f4f0ed paper ground, #eb5c1b vermilion, #8aafca sky blue",
+        entrance: "Center card bows gently toward viewer.",
+        interaction: "Scroll wheel or click project pills to smoothly glide across the curved paper strip; adjust Parabola Bump slider.",
+        polish: ["Parabolic edge bow", "Soft cellulose drop shadows"],
+        accessibility: ["Direct pill navigation for all items"],
       },
     }),
   ],

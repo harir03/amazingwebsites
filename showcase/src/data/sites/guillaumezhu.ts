@@ -33,52 +33,12 @@ export const guillaumeZhu: WebsiteEntry = {
   palette: ["#f5e7df", "#1f1d1d", "#ff6b4a", "#9b7cff", "#f6c177"],
   components: [
     defineComponent(site, {
-      id: "gz-scroll-text-distortion",
-      name: "WebGL Trajectory Distortion & Split Curtain",
-      category: "hero",
-      summary:
-        "Interactive WebGL TRAJECTORY_MAPPING fragment shader with pointer velocity liquid warp, inward split curtains, and hollow -webkit-text-stroke hover reveal.",
-      tags: ["webgl", "glsl", "distortion", "scroll", "split curtain", "hollow stroke", "trajectory"],
-      motionSpecs: {
-        engine: "rAF",
-        easingCurve: EASE,
-        easingSource: "cubic-bezier(0.22, 1, 0.36, 1)",
-        duration: "Continuous 60fps GLSL shader + 0.5s curtain split",
-        triggers: "scroll-scrub",
-        notes: "Pointer velocity feeds smoothed u_velocity into the WebGL fragment shader while split curtains pinch inward on 'Today I bridge / the two.'",
-        parameters: {
-          "Idle Flow": "u_idleStrength: 0.012",
-          "Mouse Radius": "0.38 UV units",
-          "Stroke": "1.5px -webkit-text-stroke",
-        },
-      },
-      designTokens: {
-        fontFamilies: [DISPLAY, SANS],
-        originalFonts: ORIGINAL,
-        colors: COLORS,
-        materials: ["warm cream #f5e7df", "obsidian #1f1d1d", "chromatic mesh gradients"],
-      },
-      prompt: {
-        structure: [
-          "Split-curtain stage with dark framing bars pinching inward from left and right edges.",
-          "Fullscreen WebGL shader canvas rendering continuous UV sine/cosine flow + mouse velocity wake.",
-          "Centered hollow-stroke display headline that fills solid cream on hover.",
-        ],
-        fonts: [DISPLAY + " for kinetic headlines"],
-        colors: "#1f1d1d dark canvas, #f5e7df cream foreground, #ff6b4a coral accent",
-        entrance: "Curtains pinch inward as trajectory transitions into split stage.",
-        interaction: "Move cursor across the backdrop to disturb UV ripples; adjust beat selector or curtain slider.",
-        polish: ["Hollow -webkit-text-stroke hover fill", "Damped pointer velocity smoothing"],
-        accessibility: ["Prefers-reduced-motion freezes idle UV animation"],
-      },
-    }),
-    defineComponent(site, {
       id: "gz-radial-toolkit-wheel",
       name: "Dual-Side 3D Flip Radial Toolkit Wheel",
       category: "card-grid",
       summary:
         "Trigonometric polar card carousel that ripples adjacent cards on click and flips 180 degrees in 3D space between Front-End stack and Art Direction tools.",
-      tags: ["radial wheel", "3d flip", "cards", "toolkit", "ripple", "backface"],
+      tags: ["3d flip", "backface", "cards", "radial wheel", "ripple", "toolkit"],
       motionSpecs: {
         engine: "CSS",
         easingCurve: EASE,
@@ -117,7 +77,7 @@ export const guillaumeZhu: WebsiteEntry = {
       category: "accordion",
       summary:
         "Project list where every character sits on a damped spring body excited by scroll velocity, parting neighboring letters on hover to reveal tilted preview cards.",
-      tags: ["matter-js", "spring physics", "magnetic text", "projects", "preview card"],
+      tags: ["magnetic text", "matter-js", "preview card", "projects", "spring physics"],
       motionSpecs: {
         engine: "rAF",
         easingCurve: EASE,
@@ -148,6 +108,46 @@ export const guillaumeZhu: WebsiteEntry = {
         interaction: "Scroll, wheel, or click Impulse Kick; hover any individual letter to part neighbors and pop a tilted project preview.",
         polish: ["Tilted preview card rotation", "Per-character spring weight variance"],
         accessibility: ["Full row semantic grouping"],
+      },
+    }),
+    defineComponent(site, {
+      id: "gz-scroll-text-distortion",
+      name: "WebGL Trajectory Distortion & Split Curtain",
+      category: "hero",
+      summary:
+        "Interactive WebGL TRAJECTORY_MAPPING fragment shader with pointer velocity liquid warp, inward split curtains, and hollow -webkit-text-stroke hover reveal.",
+      tags: ["distortion", "glsl", "hollow stroke", "scroll", "split curtain", "trajectory", "webgl"],
+      motionSpecs: {
+        engine: "rAF",
+        easingCurve: EASE,
+        easingSource: "cubic-bezier(0.22, 1, 0.36, 1)",
+        duration: "Continuous 60fps GLSL shader + 0.5s curtain split",
+        triggers: "scroll-scrub",
+        notes: "Pointer velocity feeds smoothed u_velocity into the WebGL fragment shader while split curtains pinch inward on 'Today I bridge / the two.'",
+        parameters: {
+          "Idle Flow": "u_idleStrength: 0.012",
+          "Mouse Radius": "0.38 UV units",
+          "Stroke": "1.5px -webkit-text-stroke",
+        },
+      },
+      designTokens: {
+        fontFamilies: [DISPLAY, SANS],
+        originalFonts: ORIGINAL,
+        colors: COLORS,
+        materials: ["warm cream #f5e7df", "obsidian #1f1d1d", "chromatic mesh gradients"],
+      },
+      prompt: {
+        structure: [
+          "Split-curtain stage with dark framing bars pinching inward from left and right edges.",
+          "Fullscreen WebGL shader canvas rendering continuous UV sine/cosine flow + mouse velocity wake.",
+          "Centered hollow-stroke display headline that fills solid cream on hover.",
+        ],
+        fonts: [DISPLAY + " for kinetic headlines"],
+        colors: "#1f1d1d dark canvas, #f5e7df cream foreground, #ff6b4a coral accent",
+        entrance: "Curtains pinch inward as trajectory transitions into split stage.",
+        interaction: "Move cursor across the backdrop to disturb UV ripples; adjust beat selector or curtain slider.",
+        polish: ["Hollow -webkit-text-stroke hover fill", "Damped pointer velocity smoothing"],
+        accessibility: ["Prefers-reduced-motion freezes idle UV animation"],
       },
     }),
   ],

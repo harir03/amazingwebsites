@@ -56,29 +56,33 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
 
 ## 📋 Site Index
 
-| Portfolio | [The Design Society](portfolio/thedesignsociety/) | [https://www.thedesignsociety.fr/](https://www.thedesignsociety.fr/) | HTML5 + CSS3 + GSAP + Lenis | ✅ Complete ([Local Demo](http://localhost:5173/)) |
-| AI / ML | [Heron AI](ai-ml/heronai/) | [https://heronaiapp.com/](https://heronaiapp.com/) | HTML5 + Webflow CSS + GSAP + Lenis + Swiper | ✅ Complete ([Local Demo](http://localhost:3000/)) |
-| Fintech | [Recursive](fintech/recursive/) | [https://recursive.money/](https://recursive.money/) | React + Vite + TailwindCSS + TanStack Router | ✅ Complete |
-| Portfolio | [Hello Monday](portfolio/hellomonday/) | [https://www.hellomonday.com/](https://www.hellomonday.com/) | Pixi.js + WebGL + GSAP + Three.js | ✅ Complete ([Local Demo](http://localhost:3001/)) |
+All **23 websites** (**53 interactive showcase components**) sorted alphabetically:
+
+| Category | Site | Original | Tech Stack | Status |
+|---|---|---|---|---|
+| Portfolio / Studio | [6G Studio](portfolio/6gstudio/) | [https://6g-studio.com/](https://6g-studio.com/) | Three.js 3D Helical Orbit + Parabolic Shader + Web Audio | ✅ Complete ([Local Demo](http://localhost:3014/)) |
+| Portfolio | [Adrien Lamy](portfolio/adrienlamy/) | [https://adrienlamy.fr/](https://adrienlamy.fr/) | WebGL Flowmap Mosaic + 2.5D Skull/Puppet Rig + Elastic Squish | ✅ Complete ([Local Demo](http://localhost:3013/)) |
+| E-Commerce | [Agrumea Farm](ecommerce/agrumeafarm/) | [https://www.agrumeafarm.it/en](https://www.agrumeafarm.it/en) | Nuxt 3 + Vue 3 + CSS Transitions | ✅ Complete ([Local Demo](http://localhost:3009/)) |
 | Portfolio | [Alan Menken](portfolio/alanmenken/) | [https://www.alanmenken.com/](https://www.alanmenken.com/) | HTML5 + CSS3 + GSAP + Audio Sync | ✅ Complete ([Local Demo](http://localhost:3002/)) |
+| Portfolio | [Belgrade Arbor](portfolio/belgradearbor/) | [https://belgradearbor.rs/en](https://belgradearbor.rs/en) | Next.js + GSAP + Lenis + CAD SVG | ✅ Complete ([Local Demo](http://localhost:3005/)) |
 | Media / App | [Don't Look Up](media/dontlookup/) | [https://www.dontlookup.app/](https://www.dontlookup.app/) | Interactive Canvas / WebGL (Three.js) | ✅ Complete ([Local Demo](http://localhost:3003/)) |
 | Portfolio | [Emotion Agency](portfolio/emotionagency/) | [https://emotion-agency.com/](https://emotion-agency.com/) | Nuxt / Vue + Three.js + GSAP + Lenis | ✅ Complete ([Local Demo](http://localhost:3004/)) |
-| Portfolio | [Belgrade Arbor](portfolio/belgradearbor/) | [https://belgradearbor.rs/en](https://belgradearbor.rs/en) | Next.js + GSAP + Lenis + CAD SVG | ✅ Complete ([Local Demo](http://localhost:3005/)) |
-| E-Commerce | [SweetTape](ecommerce/sweettape/) | [https://sweet-tape.com/](https://sweet-tape.com/) | Next.js + React + Tactile Physics | ✅ Complete ([Local Demo](http://localhost:3006/)) |
-| Media / Audio | [Overworld Audio](media/overworldaudio/) | [https://overworldaudio.com/](https://overworldaudio.com/) | Nuxt + Web Audio API + Canvas | ✅ Complete ([Local Demo](http://localhost:3007/)) |
 | Portfolio | [Extrafazant](portfolio/extrafazant/) | [https://www.extrafazant.nl/](https://www.extrafazant.nl/) | Webflow + GSAP + Lenis + Barba | ✅ Complete ([Local Demo](http://localhost:3008/)) |
-| E-Commerce | [Agrumea Farm](ecommerce/agrumeafarm/) | [https://www.agrumeafarm.it/en](https://www.agrumeafarm.it/en) | Nuxt 3 + Vue 3 + CSS Transitions | ✅ Complete ([Local Demo](http://localhost:3009/)) |
-| Devtools / Aero | [ZIRKA Interceptor](devtools/zrk/) | [https://www.zrk.technology/](https://www.zrk.technology/) | Webflow + GSAP + Observer + HUD | ✅ Complete ([Local Demo](http://localhost:3010/)) |
-| Portfolio | [Justin Jefferson](portfolio/justinjefferson/) | [https://jjettas.com/](https://jjettas.com/) | Next.js + 3D Holographic + Gyroscope + Web Audio | ✅ Complete ([Local Demo](http://localhost:3011/)) |
-| Portfolio / Agency | [ViV MGMT](portfolio/vivmgmt/) | [https://vivmgmt.com/](https://vivmgmt.com/) | Astro + Quentin Easing + Chromatic Bloom + Studio Clocks | ✅ Complete ([Local Demo](http://localhost:3012/)) |
-| Portfolio | [Adrien Lamy](portfolio/adrienlamy/) | [https://adrienlamy.fr/](https://adrienlamy.fr/) | WebGL Flowmap Mosaic + 2.5D Skull/Puppet Rig + Elastic Squish | ✅ Complete ([Local Demo](http://localhost:3013/)) |
-| Portfolio / Studio | [6G Studio](portfolio/6gstudio/) | [https://6g-studio.com/](https://6g-studio.com/) | Three.js 3D Helical Orbit + Parabolic Shader + Web Audio | ✅ Complete ([Local Demo](http://localhost:3014/)) |
-| Portfolio | [Justine Soulié](portfolio/justinesoulie/) | [https://justinesoulie.fr/](https://justinesoulie.fr/) | WebGL Curved Paper Carousel + 4-Weather About World | ✅ Complete ([Local Demo](http://localhost:3015/)) |
-| Portfolio | [Rahul Bhosale](portfolio/rahuldesign/) | [https://rahul.design/about](https://rahul.design/about) | Scroll Text Fill + Matter.js Drop + WebGL smin Flower + C4 Audio | ✅ Complete ([Local Demo](http://localhost:3016/)) |
 | Portfolio | [Guillaume Zhu](portfolio/guillaumezhu/) | [https://guillaumezhu.com/](https://guillaumezhu.com/) | Three.js Chrome Ripple + GLSL Distortion + Radial Wheel + Matter.js | ✅ Complete ([Local Demo](http://localhost:3017/)) |
+| Portfolio | [Hello Monday](portfolio/hellomonday/) | [https://www.hellomonday.com/](https://www.hellomonday.com/) | Pixi.js + WebGL + GSAP + Three.js | ✅ Complete ([Local Demo](http://localhost:3001/)) |
+| AI / ML | [Heron AI](ai-ml/heronai/) | [https://heronaiapp.com/](https://heronaiapp.com/) | HTML5 + Webflow CSS + GSAP + Lenis + Swiper | ✅ Complete ([Local Demo](http://localhost:3000/)) |
 | Portfolio | [Huy Phan](portfolio/huyml/) | [https://huyml.co/](https://huyml.co/) | Push Counter Wipe + Interactive Head Reveal + 3D Magazine Stack | ✅ Complete ([Local Demo](http://localhost:3018/)) |
+| Portfolio | [Justin Jefferson](portfolio/justinjefferson/) | [https://jjettas.com/](https://jjettas.com/) | Next.js + 3D Holographic + Gyroscope + Web Audio | ✅ Complete ([Local Demo](http://localhost:3011/)) |
+| Portfolio | [Justine Soulié](portfolio/justinesoulie/) | [https://justinesoulie.fr/](https://justinesoulie.fr/) | WebGL Curved Paper Carousel + 4-Weather About World | ✅ Complete ([Local Demo](http://localhost:3015/)) |
+| Media / Audio | [Overworld Audio](media/overworldaudio/) | [https://overworldaudio.com/](https://overworldaudio.com/) | Nuxt + Web Audio API + Canvas | ✅ Complete ([Local Demo](http://localhost:3007/)) |
+| Portfolio | [Rahul Bhosale](portfolio/rahuldesign/) | [https://rahul.design/about](https://rahul.design/about) | Scroll Text Fill + Matter.js Drop + WebGL smin Flower + C4 Audio | ✅ Complete ([Local Demo](http://localhost:3016/)) |
+| Fintech | [Recursive](fintech/recursive/) | [https://recursive.money/](https://recursive.money/) | React + Vite + TailwindCSS + TanStack Router | ✅ Complete ([Local Demo](http://localhost:5174/)) |
+| E-Commerce | [SweetTape](ecommerce/sweettape/) | [https://sweet-tape.com/](https://sweet-tape.com/) | Next.js + React + Tactile Physics | ✅ Complete ([Local Demo](http://localhost:3006/)) |
+| Portfolio | [The Design Society](portfolio/thedesignsociety/) | [https://www.thedesignsociety.fr/](https://www.thedesignsociety.fr/) | HTML5 + CSS3 + GSAP + Lenis | ✅ Complete ([Local Demo](http://localhost:5173/)) |
 | Portfolio | [Todd Hamilton](portfolio/toddham/) | [https://toddham.com/](https://toddham.com/) | Three.js Macintosh 3D + CRT Glitch Shader + Drag Timeline | ✅ Complete ([Local Demo](http://localhost:3019/)) |
 | Portfolio / Studio | [Viki Studio](portfolio/vikistudio/) | [https://viki-studio.com/en/](https://viki-studio.com/en/) | Interactive Character Sphere + Curl Cloud + Bayer 4x4 Dither | ✅ Complete ([Local Demo](http://localhost:3020/)) |
+| Portfolio / Agency | [ViV MGMT](portfolio/vivmgmt/) | [https://vivmgmt.com/](https://vivmgmt.com/) | Astro + Quentin Easing + Chromatic Bloom + Studio Clocks | ✅ Complete ([Local Demo](http://localhost:3012/)) |
+| Devtools / Aero | [ZIRKA Interceptor](devtools/zrk/) | [https://www.zrk.technology/](https://www.zrk.technology/) | Webflow + GSAP + Observer + HUD | ✅ Complete ([Local Demo](http://localhost:3010/)) |
 
 ---
 

@@ -24,42 +24,11 @@ export const heronAi: WebsiteEntry = {
   palette: ["#FAFAFA", "#282828", "#B3B3AF", "#FA3600"],
   components: [
     defineComponent(site, {
-      id: "heron-drafting-header",
-      name: "Drafting Blueprint Header",
-      category: "navbar",
-      summary: "Hairline-ruled header with corner registration marks, isometric cube logo, a sliding hover pill and a live cursor coordinate readout.",
-      tags: ["sliding pill", "coordinates", "hairline", "registration marks", "hamburger"],
-      motionSpecs: {
-        engine: "CSS",
-        easingCurve: "cubic-bezier(0.22, 1, 0.36, 1)",
-        easingSource: "easeOutQuint, the most common curve in the site's custom CSS",
-        duration: "0.4s pill slide",
-        triggers: "hover",
-        notes: "The pill is one absolutely positioned element whose left/width transition to the hovered link's offsetLeft/offsetWidth; it returns to the active link on mouseleave. Measurements re-run after web fonts load.",
-        parameters: { "Pill slide": "left + width, 0.4s", "Text color swap": "0.3s", "Coordinate format": "XXXX.XX, zero-padded", "Status dot": "pulse 1.6s" },
-      },
-      designTokens: { fontFamilies: [SANS, MONO], originalFonts: ORIGINAL, colors: COLORS, materials: ["1px #B3B3AF hairlines", "24px drafting grid", "orange + registration marks"] },
-      prompt: {
-        structure: [
-          "Header box with a 1px #B3B3AF border and four '+' glyphs absolutely placed at the corners (−7px offsets).",
-          "Single 56px row divided into cells by 1px dividers: logo (isometric cube SVG + HERON), nav list, coordinate readout, CTA.",
-          "Nav list is position:relative; first child is the pill element; links sit above it.",
-        ],
-        fonts: [SANS + " (stand-in for BT Grotesk)", MONO],
-        colors: "paper #FAFAFA, ink #282828, rules #B3B3AF, muted #72726F, brand/CTA #FA3600",
-        entrance: "None; header is static chrome.",
-        interaction:
-          "On link hover/focus, move the pill: left/width transition 0.4s cubic-bezier(0.22, 1, 0.36, 1); the hovered link text turns #FAFAFA over 0.3s. On mouseleave return to the active link. Coordinates update on pointermove, formatted toFixed(2).padStart(7,'0'). CTA arrow shifts 4px on hover.",
-        polish: ["Re-measure the pill after document.fonts.ready and on resize", "Pulsing orange status dot labelled SYS · ONLINE"],
-        accessibility: ["aria-current on the active link", "Coordinate readout is aria-hidden (decorative)", "Below ~680px collapse links into a toggle with aria-expanded"],
-      },
-    }),
-    defineComponent(site, {
       id: "heron-crosshair-hero",
       name: "Crosshair Drafting Hero",
       category: "hero",
       summary: "Drafting grid with rulers, an orange crosshair that trails the cursor with a live mm readout, and an elevation drawing that plots itself.",
-      tags: ["crosshair cursor", "lerp", "stroke-dashoffset", "rulers", "blueprint grid", "Lissajous"],
+      tags: ["blueprint grid", "crosshair cursor", "lerp", "Lissajous", "rulers", "stroke-dashoffset"],
       motionSpecs: {
         engine: "rAF",
         easingCurve: "cubic-bezier(0.16, 1, 0.3, 1)",
@@ -87,11 +56,42 @@ export const heronAi: WebsiteEntry = {
       },
     }),
     defineComponent(site, {
+      id: "heron-drafting-header",
+      name: "Drafting Blueprint Header",
+      category: "navbar",
+      summary: "Hairline-ruled header with corner registration marks, isometric cube logo, a sliding hover pill and a live cursor coordinate readout.",
+      tags: ["coordinates", "hairline", "hamburger", "registration marks", "sliding pill"],
+      motionSpecs: {
+        engine: "CSS",
+        easingCurve: "cubic-bezier(0.22, 1, 0.36, 1)",
+        easingSource: "easeOutQuint, the most common curve in the site's custom CSS",
+        duration: "0.4s pill slide",
+        triggers: "hover",
+        notes: "The pill is one absolutely positioned element whose left/width transition to the hovered link's offsetLeft/offsetWidth; it returns to the active link on mouseleave. Measurements re-run after web fonts load.",
+        parameters: { "Pill slide": "left + width, 0.4s", "Text color swap": "0.3s", "Coordinate format": "XXXX.XX, zero-padded", "Status dot": "pulse 1.6s" },
+      },
+      designTokens: { fontFamilies: [SANS, MONO], originalFonts: ORIGINAL, colors: COLORS, materials: ["1px #B3B3AF hairlines", "24px drafting grid", "orange + registration marks"] },
+      prompt: {
+        structure: [
+          "Header box with a 1px #B3B3AF border and four '+' glyphs absolutely placed at the corners (−7px offsets).",
+          "Single 56px row divided into cells by 1px dividers: logo (isometric cube SVG + HERON), nav list, coordinate readout, CTA.",
+          "Nav list is position:relative; first child is the pill element; links sit above it.",
+        ],
+        fonts: [SANS + " (stand-in for BT Grotesk)", MONO],
+        colors: "paper #FAFAFA, ink #282828, rules #B3B3AF, muted #72726F, brand/CTA #FA3600",
+        entrance: "None; header is static chrome.",
+        interaction:
+          "On link hover/focus, move the pill: left/width transition 0.4s cubic-bezier(0.22, 1, 0.36, 1); the hovered link text turns #FAFAFA over 0.3s. On mouseleave return to the active link. Coordinates update on pointermove, formatted toFixed(2).padStart(7,'0'). CTA arrow shifts 4px on hover.",
+        polish: ["Re-measure the pill after document.fonts.ready and on resize", "Pulsing orange status dot labelled SYS · ONLINE"],
+        accessibility: ["aria-current on the active link", "Coordinate readout is aria-hidden (decorative)", "Below ~680px collapse links into a toggle with aria-expanded"],
+      },
+    }),
+    defineComponent(site, {
       id: "heron-isometric-grid",
       name: "Isometric Wireframe Grid",
       category: "card-grid",
       summary: "Four hairline cards ([01] Manual … [04] Slow) whose isometric wireframes re-plot themselves while the card inverts to ink.",
-      tags: ["isometric", "stroke-dashoffset", "color inversion", "wireframe", "card hover"],
+      tags: ["card hover", "color inversion", "isometric", "stroke-dashoffset", "wireframe"],
       motionSpecs: {
         engine: "CSS",
         easingCurve: "cubic-bezier(0.22, 1, 0.36, 1)",

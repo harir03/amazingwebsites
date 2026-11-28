@@ -26,42 +26,11 @@ export const alanMenken: WebsiteEntry = {
   palette: ["#E7E5DF", "#1A1917", "#0D0C0B"],
   components: [
     defineComponent(site, {
-      id: "am-signature-splash",
-      name: "Signature Draw Splash",
-      category: "loader",
-      summary: "Dark splash asks for sound while a handwritten signature draws itself; the Enter ring draws, and clicking plays a rolled chord and fades to linen.",
-      tags: ["signature", "SVG draw", "stroke-dashoffset", "audio unlock", "Web Audio", "splash"],
-      hasAudio: true,
-      motionSpecs: {
-        engine: "Web Audio",
-        easingCurve: EASE,
-        easingSource: EASE_SOURCE,
-        duration: "2.2s draw, 0.4s ring, 0.9s fade",
-        triggers: "entrance",
-        notes:
-          "Original uses GSAP DrawSVG with this CustomEase (drawSVG over 0.4s for the ring). Browsers block audio until a user gesture, so the Enter click is the audio unlock: the AudioContext is created inside the handler. The chord is a rolled Cmaj9 of triangle waves, 60ms apart, with a 3s exponential decay.",
-        parameters: { "Signature": "stroke-dashoffset 1 → 0, 2.2s, +0.3s delay", "Flourish": "0.9s at 2.1s", "Ring": "0.4s once drawn", "Fade out": "opacity 0.9s", "Chord": "C4 E4 G4 B4 D5, triangle, 60ms roll" },
-      },
-      designTokens: { fontFamilies: [SERIF, SANS], originalFonts: ORIGINAL, colors: COLORS, materials: ["SVG pen stroke", "dark cinematic splash", "procedural audio"] },
-      prompt: {
-        structure: [
-          "Two layers: the linen page (centered italic serif name + credits) and a dark splash on top.",
-          "Splash: italic hint line, an SVG signature (one long cursive path + an underline flourish, both pathLength=1), a 64px round Enter button with an SVG ring (rotated −90°) and a play triangle, and a tiny 'Enter' label.",
-        ],
-        fonts: [SERIF + " (stand-in for Clearface ITC)", SANS + " for micro labels"],
-        colors: "splash #0D0C0B with #E7E5DF strokes/text, page #E7E5DF with #1A1917 text",
-        entrance: `Hint fades to 0.75 opacity (0.8s, +0.2s). Signature stroke-dashoffset 1→0 over 2.2s ${EASE} (+0.3s); flourish 0.9s at 2.1s. At ~2.9s the button ring draws in 0.4s and the play icon fades in.`,
-        interaction: "Click Enter: create an AudioContext, play the chord (master gain ramps to 0.18 then decays over 3.2s), and fade the splash out over 0.9s, then hide it with visibility.",
-        polish: ["Play icon scales 1.1 on hover", "Respect a muted flag; never autoplay audio"],
-        accessibility: ["Enter is a real button with aria-label 'Enter site with sound'; disabled until ready", "Signature SVG role=img with aria-label", "Reduced motion: show everything drawn and ready"],
-      },
-    }),
-    defineComponent(site, {
       id: "am-strip-accordion",
       name: "Musical Strip Accordion",
       category: "accordion",
       summary: "Ten poster strips in one row; hovering a strip grows it to 7× with the site's CustomEase and reveals a storybook-serif title card over drifting 'footage'.",
-      tags: ["accordion", "flex-grow", "strips", "hover expand", "vertical text", "container query"],
+      tags: ["accordion", "container query", "flex-grow", "hover expand", "strips", "vertical text"],
       motionSpecs: {
         engine: "CSS",
         easingCurve: EASE,
@@ -91,11 +60,42 @@ export const alanMenken: WebsiteEntry = {
       },
     }),
     defineComponent(site, {
+      id: "am-signature-splash",
+      name: "Signature Draw Splash",
+      category: "loader",
+      summary: "Dark splash asks for sound while a handwritten signature draws itself; the Enter ring draws, and clicking plays a rolled chord and fades to linen.",
+      tags: ["audio unlock", "signature", "splash", "stroke-dashoffset", "SVG draw", "Web Audio"],
+      hasAudio: true,
+      motionSpecs: {
+        engine: "Web Audio",
+        easingCurve: EASE,
+        easingSource: EASE_SOURCE,
+        duration: "2.2s draw, 0.4s ring, 0.9s fade",
+        triggers: "entrance",
+        notes:
+          "Original uses GSAP DrawSVG with this CustomEase (drawSVG over 0.4s for the ring). Browsers block audio until a user gesture, so the Enter click is the audio unlock: the AudioContext is created inside the handler. The chord is a rolled Cmaj9 of triangle waves, 60ms apart, with a 3s exponential decay.",
+        parameters: { "Signature": "stroke-dashoffset 1 → 0, 2.2s, +0.3s delay", "Flourish": "0.9s at 2.1s", "Ring": "0.4s once drawn", "Fade out": "opacity 0.9s", "Chord": "C4 E4 G4 B4 D5, triangle, 60ms roll" },
+      },
+      designTokens: { fontFamilies: [SERIF, SANS], originalFonts: ORIGINAL, colors: COLORS, materials: ["SVG pen stroke", "dark cinematic splash", "procedural audio"] },
+      prompt: {
+        structure: [
+          "Two layers: the linen page (centered italic serif name + credits) and a dark splash on top.",
+          "Splash: italic hint line, an SVG signature (one long cursive path + an underline flourish, both pathLength=1), a 64px round Enter button with an SVG ring (rotated −90°) and a play triangle, and a tiny 'Enter' label.",
+        ],
+        fonts: [SERIF + " (stand-in for Clearface ITC)", SANS + " for micro labels"],
+        colors: "splash #0D0C0B with #E7E5DF strokes/text, page #E7E5DF with #1A1917 text",
+        entrance: `Hint fades to 0.75 opacity (0.8s, +0.2s). Signature stroke-dashoffset 1→0 over 2.2s ${EASE} (+0.3s); flourish 0.9s at 2.1s. At ~2.9s the button ring draws in 0.4s and the play icon fades in.`,
+        interaction: "Click Enter: create an AudioContext, play the chord (master gain ramps to 0.18 then decays over 3.2s), and fade the splash out over 0.9s, then hide it with visibility.",
+        polish: ["Play icon scales 1.1 on hover", "Respect a muted flag; never autoplay audio"],
+        accessibility: ["Enter is a real button with aria-label 'Enter site with sound'; disabled until ready", "Signature SVG role=img with aria-label", "Reduced motion: show everything drawn and ready"],
+      },
+    }),
+    defineComponent(site, {
       id: "am-view-switcher",
       name: "Strip / Grid Pill Switcher",
       category: "floating-dock",
       summary: "A floating pill with a sliding thumb flips the works between strips and a grid; every tile glides to its new spot with a FLIP animation.",
-      tags: ["FLIP", "layout animation", "segmented control", "Web Animations API", "floating pill"],
+      tags: ["FLIP", "floating pill", "layout animation", "segmented control", "Web Animations API"],
       motionSpecs: {
         engine: "CSS",
         easingCurve: EASE,

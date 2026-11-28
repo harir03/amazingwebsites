@@ -52,12 +52,12 @@ function write(s: HomeState) {
 }
 
 const SUGGESTIONS = [
-  ["Loaders", "loader"],
-  ["Web Audio", "audio"],
-  ["Liquid Glass", "glass"],
   ["Cursor tracking", "crosshair"],
-  ["Springs", "spring"],
   ["GPGPU Particles", "particle"],
+  ["Liquid Glass", "glass"],
+  ["Loaders", "loader"],
+  ["Springs", "spring"],
+  ["Web Audio", "audio"],
 ] as const;
 
 function FilterPill({
@@ -192,19 +192,19 @@ export function HomePage() {
             Shaping the <em className="italic text-ink font-serif">future</em> of forensic web engineering
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5 text-xs font-semibold text-muted tracking-wider">
-            <span className="hover:text-orange-500 transition-colors">KVANT STUDIO</span>
+            <span className="hover:text-orange-500 transition-colors">6G STUDIO</span>
             <span className="text-rule-strong font-light">/</span>
             <span className="hover:text-orange-500 transition-colors">ALAN MENKEN</span>
             <span className="text-rule-strong font-light">/</span>
             <span className="hover:text-orange-500 transition-colors">BELGRADE ARBOR</span>
             <span className="text-rule-strong font-light">/</span>
-            <span className="hover:text-orange-500 transition-colors">SWEETTAPE</span>
+            <span className="hover:text-orange-500 transition-colors">DON'T LOOK UP</span>
             <span className="text-rule-strong font-light">/</span>
             <span className="hover:text-orange-500 transition-colors">OVERWORLD AUDIO</span>
             <span className="text-rule-strong font-light">/</span>
-            <span className="hover:text-orange-500 transition-colors">DON'T LOOK UP</span>
-            <span className="text-rule-strong font-light">/</span>
             <span className="hover:text-orange-500 transition-colors">RECURSIVE</span>
+            <span className="text-rule-strong font-light">/</span>
+            <span className="hover:text-orange-500 transition-colors">THE DESIGN SOCIETY</span>
           </div>
         </div>
       </section>
@@ -237,7 +237,7 @@ export function HomePage() {
       {/* V7 Labs 3-Column Performance & ROI Impact Metrics Grid */}
       <V7MetricsGrid />
 
-      {/* Interactive 23-Component & 7-Archetype Gallery */}
+      {/* Interactive Component & Archetype Gallery */}
       <section ref={galleryRef} aria-labelledby="gallery-heading" className="scroll-mt-20 py-16">
         <div className="mb-8 flex flex-col gap-5 border-b border-rule pb-6">
           <div className="flex flex-wrap items-center justify-between gap-4">

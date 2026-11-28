@@ -35,47 +35,12 @@ export const rahulDesign: WebsiteEntry = {
   palette: ["#f7f7f7", "#0a0a0a", "#8247E5", "#1523E8", "#FFD400", "#f97316"],
   components: [
     defineComponent(site, {
-      id: "rb-scroll-text-fill",
-      name: "Progressive Scroll Text Fill & Brand Pills",
-      category: "accordion",
-      summary:
-        "Scroll-scrubbed manifesto illuminating word by word behind a high-contrast focal capsule, highlighting milestones in Polygon violet, Hotstar cobalt, and Housing gold.",
-      tags: ["scroll fill", "typography", "bio", "tldr", "highlights", "rahul bhosale"],
-      motionSpecs: {
-        engine: "rAF",
-        easingCurve: EASE,
-        easingSource: "cubic-bezier(0.22, 1, 0.36, 1)",
-        duration: "Continuous scroll-linked word stepper",
-        triggers: "scroll-scrub",
-        notes: "Unvisited copy sits at 0.2 opacity until the scroll focal point passes each word token; TL;DR mode detaches filler copy.",
-        parameters: {
-          "Unlit Opacity": "0.2",
-          "Pill Active": "#0a0a0a",
-        },
-      },
-      designTokens: {
-        fontFamilies: [SANS, MONO, PIXEL],
-        originalFonts: ORIGINAL,
-        colors: COLORS,
-        materials: ["hairline grid paper", "brand-tinted pill badges"],
-      },
-      prompt: {
-        structure: ["Top toggle (All Ears vs TL;DR Drop), word-by-word inline span paragraph, and bottom scroll scrub indicator."],
-        fonts: [SANS, MONO],
-        colors: "#f7f7f7 paper, #0a0a0a ink, Polygon #8247E5, Hotstar #1523E8, Housing #FFD400",
-        entrance: "Immediate subtle highlight of opening tokens.",
-        interaction: "Wheel or scrub slider to illuminate every word in sequence; toggle TL;DR Drop.",
-        polish: ["Brand-specific pill highlights", "Smooth active scale pop"],
-        accessibility: ["Full text stays screen-reader accessible"],
-      },
-    }),
-    defineComponent(site, {
       id: "rb-audio-petal-flower",
       name: "8-Petal Web Audio Rosette & Locale Morph",
       category: "floating-dock",
       summary:
         "Playable 8-petal pentatonic bell instrument responding to clicks and keyboard keys 1–8 alongside a multi-script greeting morph header.",
-      tags: ["web audio", "rosette", "instrument", "multi-script", "svg", "interactive"],
+      tags: ["instrument", "interactive", "multi-script", "rosette", "svg", "web audio"],
       hasAudio: true,
       motionSpecs: {
         engine: "Web Audio",
@@ -103,6 +68,41 @@ export const rahulDesign: WebsiteEntry = {
         interaction: "Click petals or press keyboard keys 1–8 to trigger harmonic notes.",
         polish: ["Tactile spring petal pop", "Multi-script locale cycle"],
         accessibility: ["Respects Showcase mute control"],
+      },
+    }),
+    defineComponent(site, {
+      id: "rb-scroll-text-fill",
+      name: "Progressive Scroll Text Fill & Brand Pills",
+      category: "accordion",
+      summary:
+        "Scroll-scrubbed manifesto illuminating word by word behind a high-contrast focal capsule, highlighting milestones in Polygon violet, Hotstar cobalt, and Housing gold.",
+      tags: ["bio", "highlights", "rahul bhosale", "scroll fill", "tldr", "typography"],
+      motionSpecs: {
+        engine: "rAF",
+        easingCurve: EASE,
+        easingSource: "cubic-bezier(0.22, 1, 0.36, 1)",
+        duration: "Continuous scroll-linked word stepper",
+        triggers: "scroll-scrub",
+        notes: "Unvisited copy sits at 0.2 opacity until the scroll focal point passes each word token; TL;DR mode detaches filler copy.",
+        parameters: {
+          "Unlit Opacity": "0.2",
+          "Pill Active": "#0a0a0a",
+        },
+      },
+      designTokens: {
+        fontFamilies: [SANS, MONO, PIXEL],
+        originalFonts: ORIGINAL,
+        colors: COLORS,
+        materials: ["hairline grid paper", "brand-tinted pill badges"],
+      },
+      prompt: {
+        structure: ["Top toggle (All Ears vs TL;DR Drop), word-by-word inline span paragraph, and bottom scroll scrub indicator."],
+        fonts: [SANS, MONO],
+        colors: "#f7f7f7 paper, #0a0a0a ink, Polygon #8247E5, Hotstar #1523E8, Housing #FFD400",
+        entrance: "Immediate subtle highlight of opening tokens.",
+        interaction: "Wheel or scrub slider to illuminate every word in sequence; toggle TL;DR Drop.",
+        polish: ["Brand-specific pill highlights", "Smooth active scale pop"],
+        accessibility: ["Full text stays screen-reader accessible"],
       },
     }),
   ],

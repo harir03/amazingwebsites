@@ -28,46 +28,16 @@ export const sweetTape: WebsiteEntry = {
   description:
     "A vibrant Malaysian tape brand site celebrating three generations of adhesive manufacturing with pop-art colors, tilted tape strips, drop shadows, and interactive tape roll spec selectors.",
   tagline: "Stick by you: pop colors, adhesive physics, and tactile tape rolls.",
-  previewThumbnail: "live:st-tape-strip-banner",
+  previewThumbnail: "live:st-tape-selector",
   techStack: ["Next.js", "React", "TailwindCSS", "CSS Transforms", "Tactile Physics"],
   palette: ["#F7D000", "#FF7B5F", "#50CBFF", "#111111"],
   components: [
-    defineComponent(site, {
-      id: "st-tape-strip-banner",
-      name: "Tactile Adhesive Tape Banner",
-      category: "hero",
-      summary: "Jaunty tilted adhesive tape strips with hard drop shadows, serrated cutter ends, and interactive hover peel elevation.",
-      tags: ["tape", "adhesive", "tactile", "pop", "tilt", "banner", "drop shadow", "retro"],
-      motionSpecs: {
-        engine: "CSS",
-        easingCurve: EASE,
-        easingSource: EASE_SOURCE,
-        duration: "0.25s hover tilt",
-        triggers: "hover",
-        notes: "Hovering any adhesive tape strip applies an active lift (translateY -5px, rotate 0deg, scale 1.02) simulating a peeling tape corner.",
-        parameters: { "Lift": "translateY -5px scale 1.02, 0.25s", "Shadow": "0 16px 32px rgba(0,0,0,0.18)" },
-      },
-      designTokens: { fontFamilies: [SANS, MONO], originalFonts: ORIGINAL, colors: COLORS, materials: ["adhesive crepe paper", "vinyl film", "neo-brutalist 2px border"] },
-      prompt: {
-        structure: [
-          "Retro badge: 'Made in Malaysia Since 1978' with -2deg tilt.",
-          "Bold heavy headline: 'STICK BY YOU' with high-contrast coral highlight tag.",
-          "Three layered tape strips at alternating jaunty angles (-1.5deg, +1.2deg, -0.8deg) with solid black borders and 4px offset drop shadows.",
-        ],
-        fonts: [SANS + " for heavy display text", MONO + " for tape specifications"],
-        colors: "yellow #F7D000, coral #FF7B5F, cyan #50CBFF with #111111 borders over #FAF8F2 cream",
-        entrance: "Strips snap into place with a springy physical feel.",
-        interaction: "Hovering any strip straightens its tilt and elevates the card.",
-        polish: ["Hard offset 4px 4px drop shadow with zero blur", "Subtle border radius 12px"],
-        accessibility: ["Keyboard focusable cards", "High contrast color pairings"],
-      },
-    }),
     defineComponent(site, {
       id: "st-tape-selector",
       name: "Interactive Tape Spec Selector",
       category: "card-grid",
       summary: "Dynamic product carousel switching between 4 tape roll models to display adhesion force, tensile strength, and backing thickness.",
-      tags: ["product selector", "tape roll", "specs", "e-commerce", "carousel", "adhesion"],
+      tags: ["adhesion", "carousel", "e-commerce", "product selector", "specs", "tape roll"],
       motionSpecs: {
         engine: "CSS",
         easingCurve: EASE,

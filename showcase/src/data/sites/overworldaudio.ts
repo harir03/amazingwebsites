@@ -36,7 +36,7 @@ export const overworldAudio: WebsiteEntry = {
       name: "Sonic Frequency Visualizer",
       category: "hero",
       summary: "Live procedural Web Audio oscillator with real-time 60fps canvas waveform and cursor-driven frequency modulation from 110Hz to 880Hz.",
-      tags: ["audio", "visualizer", "canvas", "Web Audio", "oscillator", "frequency", "sound design"],
+      tags: ["audio", "canvas", "frequency", "oscillator", "sound design", "visualizer", "Web Audio"],
       hasAudio: true,
       motionSpecs: {
         engine: "Web Audio",
@@ -68,7 +68,7 @@ export const overworldAudio: WebsiteEntry = {
       name: "Stem Audio Reel Deck",
       category: "floating-dock",
       summary: "Multi-track audio mixer console with 4 independent stem channels (Sub Bass, Percussion, Synth Lead, Foley SFX), solo/mute buttons, and peak meters.",
-      tags: ["mixer", "stems", "audio console", "mute solo", "peak meters", "game audio"],
+      tags: ["audio console", "game audio", "mixer", "mute solo", "peak meters", "stems"],
       hasAudio: true,
       motionSpecs: {
         engine: "CSS",

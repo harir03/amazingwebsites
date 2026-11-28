@@ -37,7 +37,7 @@ export const sixGStudio: WebsiteEntry = {
       category: "card-grid",
       summary:
         "Interactive orbital gallery arranging portfolio tiles in a spinning 3D helix/ring with adjustable parabolic card bend and wireframe guide.",
-      tags: ["3d orbit", "helix", "parabolic shader", "gallery", "wheel", "drag", "6g studio"],
+      tags: ["3d orbit", "6g studio", "drag", "gallery", "helix", "parabolic shader", "wheel"],
       motionSpecs: {
         engine: "Three.js",
         easingCurve: EASE,
@@ -72,7 +72,7 @@ export const sixGStudio: WebsiteEntry = {
       category: "navbar",
       summary:
         "Live Paris (FR) and Seoul (SK) real-time studio clocks paired with a mix-blend-difference hover loupe and Web Audio pitch-shifting synthesizer.",
-      tags: ["clocks", "difference", "navigation", "loupe", "web audio", "studio"],
+      tags: ["clocks", "difference", "loupe", "navigation", "studio", "web audio"],
       motionSpecs: {
         engine: "Web Audio",
         easingCurve: EASE,

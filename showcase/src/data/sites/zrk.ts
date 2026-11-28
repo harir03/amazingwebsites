@@ -40,7 +40,7 @@ export const zrkTechnology: WebsiteEntry = {
       category: "hero",
       summary:
         "Stealth defense aerospace HUD with pointer-aimed crosshairs, live azimuth and range telemetry calculation, and an active conic radar sweep.",
-      tags: ["aerospace", "hud", "radar", "crosshair", "telemetry", "defense", "interceptor", "military tech"],
+      tags: ["aerospace", "crosshair", "defense", "hud", "interceptor", "military tech", "radar", "telemetry"],
       motionSpecs: {
         engine: "CSS",
         easingCurve: HUD_EASE,
@@ -69,42 +69,6 @@ export const zrkTechnology: WebsiteEntry = {
         interaction: "Moving mouse within the radar frame points the reticle and updates live azimuth and range calculations.",
         polish: ["Conic radar beam rotation", "Pulsing green telemetry link LED", "Target blip pulse"],
         accessibility: ["High contrast neon indicators on deep black", "Descriptive aria labels for radar controls"],
-      },
-    }),
-    defineComponent(site, {
-      id: "zrk-threat-specification-matrix",
-      name: "Threat Dynamics & Interceptor Matrix",
-      category: "card-grid",
-      summary:
-        "Comparative military specification matrix detailing enemy Shahed-136 drone capabilities against Zirka counter-UAS interceptor superiority parameters.",
-      tags: ["threat matrix", "defense", "specifications", "aerospace", "telemetry", "comparative"],
-      motionSpecs: {
-        engine: "CSS",
-        easingCurve: HUD_EASE,
-        easingSource: "cubic-bezier(0.19, 1, 0.22, 1)",
-        duration: "0.25s hover focus",
-        triggers: "hover",
-        notes: "Tactical borders illuminate on hover with subtle glow states.",
-        parameters: { "Card Glow": "0 0 40px rgba(255,85,0,0.08)", "Border Accent": "3px solid" },
-      },
-      designTokens: {
-        fontFamilies: [MONO, SANS],
-        originalFonts: ORIGINAL,
-        colors: COLORS,
-        materials: ["tactile dark surface #11151A", "crimson threat bar", "amber interceptor glow"],
-      },
-      prompt: {
-        structure: [
-          "Header with cyan eyebrow and bold headline: 'Written by the threat itself'.",
-          "Two-column grid: left card represents Threat Profile (Shahed-136 / Geran-2) with red alert bar; right card represents Countermeasure (Zirka Interceptor) with amber superiority bar.",
-          "Monospaced data rows compare cruise speed, warhead, ceiling altitude, navigation, and economic defense sustainability.",
-        ],
-        fonts: [SANS + " for section headings", MONO + " for technical specifications and data tables"],
-        colors: "surface #11151A, threat red #E53E3E, amber #FF5500, radar cyan #00F0FF, radar green #00FF66",
-        entrance: "Cards enter with crisp technical precision.",
-        interaction: "Hovering cards intensifies the neon accent glow.",
-        polish: ["Tabular monospaced alignment", "Colored superiority indicators"],
-        accessibility: ["Semantic grid structure", "Accessible contrast on dark backgrounds"],
       },
     }),
   ],
