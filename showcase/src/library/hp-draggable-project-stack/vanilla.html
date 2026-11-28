@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>3D Magazine Project Stack — Huy Phan</title>
+<style>
+  body { margin:0; background:#f6f5f2; height:100vh; display:grid; place-items:center; font-family:system-ui,sans-serif; perspective:1000px; }
+  .book { position:relative; width:220px; height:280px; }
+  .pg { position:absolute; inset:0; border-radius:0 14px 14px 0; padding:18px; border:1px solid #0002; box-shadow:0 14px 32px #0002; transform-origin:left center; transition:transform .6s cubic-bezier(.22,1,.36,1); cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="book" id="book"></div>
+<script>
+const ITEMS=[['Mathijs Hanenkamp','#1e1e1e','#fff'],['Silent Waves','#0e2a47','#f3efe5'],['North Arc','#202020','#d9d9d9'],['Noir Capsule','#141414','#f7f4ed']];
+let act=0; const book=document.getElementById('book');
+function render(){
+  book.innerHTML='';
+  ITEMS.forEach(([t,a,b],i)=>{
+    const d=i-act, r=d<0?Math.max(-135,d*120):d*8;
+    const p=document.createElement('div'); p.className='pg';
+    p.style.background=b; p.style.color=a; p.style.zIndex=10-Math.abs(d);
+    p.style.transform=`translateZ(${-Math.abs(d)*24}px) rotateY(${r}deg)`;
+    p.innerHTML=`<div style="height:120px;border-radius:8px;background:${a};margin-bottom:16px;"></div><strong>${t}</strong>`;
+    p.onclick=()=>{act=(i+1)%ITEMS.length; render();};
+    book.appendChild(p);
+  });
+}
+render();
+</script>
+</body>
+</html>

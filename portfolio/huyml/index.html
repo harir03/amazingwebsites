@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Huy Phan — Designer &amp; Creative Director</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --ink: #1e1e1e;
+      --muted: rgba(30, 30, 30, 0.54);
+      --line: rgba(30, 30, 30, 0.1);
+      --ease-huy: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: 'Space Grotesk', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* PushLoaderReveal Fixed Curtain */
+    .push-loader {
+      position: fixed; inset: 0; z-index: 500;
+      pointer-events: all; overflow: hidden;
+      transition: transform 0.9s var(--ease-huy), opacity 0.4s ease;
+    }
+    .push-loader.is-done {
+      transform: translateY(100vh);
+      pointer-events: none;
+    }
+    .push-loader__under {
+      position: absolute; inset: 0; background: #ffffff;
+      display: grid; place-items: center;
+      font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 7vw, 6rem);
+      color: #111; line-height: 0.9; text-align: center;
+    }
+    .push-loader__curtain {
+      position: absolute; inset: 0; left: 0%;
+      background: #0e0e0e; color: #fff;
+      display: flex; align-items: center; justify-content: flex-end;
+      padding-right: 32px;
+      font-family: 'Cormorant Garamond', serif; font-size: clamp(3.5rem, 8vw, 6.5rem);
+      will-change: left;
+    }
+
+    /* Fixed Minimal Editorial Chrome */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 120;
+      padding: 22px 32px; display: flex; align-items: center; justify-content: space-between;
+      mix-blend-mode: difference; color: #ffffff;
+      pointer-events: none;
+    }
+    .topbar > * { pointer-events: auto; }
+
+    .nav-links {
+      display: flex; gap: 20px; align-items: center;
+      font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 500;
+    }
+    .nav-item {
+      background: none; border: none; color: inherit; cursor: pointer;
+      padding: 4px 0; position: relative; font: inherit;
+    }
+    .nav-item::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+      background: currentColor; transform: scaleX(0); transform-origin: right;
+      transition: transform 0.35s var(--ease-huy);
+    }
+    .nav-item:hover::after, .nav-item.is-active::after {
+      transform: scaleX(1); transform-origin: left;
+    }
+
+    .copy-email {
+      position: relative; background: none; border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 999px; color: inherit; padding: 7px 14px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .copy-email:hover { background: #fff; color: #000; }
+
+    /* Split Editorial Layout: Interactive Head Reveal + 3D Magazine */
+    .stage-grid {
+      min-height: 100vh; padding: 86px 32px 44px;
+      display: grid; grid-template-columns: 1.05fr 1fr; gap: 28px; align-items: stretch;
+    }
+
+    /* Interactive Head Reveal Frame */
+    .head-reveal-panel {
+      position: relative; border-radius: 20px; overflow: hidden;
+      background: #141416; border: 1px solid var(--line);
+      min-height: 540px; cursor: crosshair;
+    }
+    #headCanvas {
+      width: 100%; height: 100%; display: block;
+    }
+    .head-overlay-meta {
+      position: absolute; bottom: 20px; left: 22px; right: 22px;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      color: #fff; pointer-events: none;
+    }
+
+    /* 3D Magazine Stack & CenteredProjectInfoStack */
+    .mag-panel {
+      position: relative; border-radius: 20px; overflow: hidden;
+      background: #ffffff; border: 1px solid var(--line);
+      min-height: 540px; display: flex; flex-direction: column; justify-content: space-between;
+      padding: 24px;
+    }
+    #magCanvas {
+      width: 100%; height: 320px; display: block; cursor: grab;
+    }
+    #magCanvas:active { cursor: grabbing; }
+
+    .info-stack {
+      border-top: 1px solid var(--line); padding-top: 18px;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+    }
+    .swatch-row { display: flex; gap: 8px; align-items: center; }
+    .swatch {
+      width: 24px; height: 24px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.14);
+      transition: transform 0.25s ease;
+    }
+    .swatch:hover { transform: scale(1.2); }
+
+    .proj-pager {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px;
+    }
+    .proj-chip {
+      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line);
+      background: transparent; font-size: 11px; font-weight: 500; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .proj-chip.is-active { background: #1e1e1e; color: #fff; border-color: #1e1e1e; }
+
+    /* Recognition Footer Strip */
+    .awards-strip {
+      max-width: 1440px; margin: 0 auto; padding: 12px 32px 32px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted);
+    }
+
+    /* About / Playground Slide Drawer */
+    .drawer {
+      position: fixed; inset: 0; z-index: 200;
+      background: #141416; color: #f6f5f2;
+      padding: 96px 40px 40px;
+      transform: translateY(-100%);
+      transition: transform 0.65s var(--ease-huy);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .drawer.is-open { transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .stage-grid { grid-template-columns: 1fr; padding: 78px 16px 28px; }
+      .head-reveal-panel, .mag-panel { min-height: 440px; }
+      .topbar { padding: 16px; }
+      .nav-links { font-size: 18px; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PushLoaderReveal Curtain -->
+  <div class="push-loader" id="pushLoader">
+    <div class="push-loader__under"><div>huy<br/>phan</div></div>
+    <div class="push-loader__curtain" id="pushCurtain"><span id="pushCounter">0</span></div>
+  </div>
+
+  <!-- Top Editorial Nav -->
+  <header class="topbar">
+    <nav class="nav-links" aria-label="Main Menu">
+      <button class="nav-item is-active" id="navWork">Work.</button>
+      <button class="nav-item" id="navAbout">About.</button>
+      <button class="nav-item" id="navReplay">Replay Intro.</button>
+    </nav>
+
+    <button class="copy-email" id="copyEmailBtn">hello@huyml.co</button>
+  </header>
+
+  <main class="stage-grid">
+    <!-- Left: Interactive Head Reveal Spotlight Stage -->
+    <section class="head-reveal-panel" id="headPanel" aria-label="Interactive Head Reveal">
+      <canvas id="headCanvas"></canvas>
+      <div class="head-overlay-meta">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.18em;opacity:0.65;">01 · INTERACTIVE HEAD REVEAL</div>
+          <h1 style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:500;margin:4px 0 0;">Move cursor to unveil silhouette mesh</h1>
+        </div>
+        <button id="toggleRevealMode" style="pointer-events:auto;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.1);color:#fff;font-family:'JetBrains Mono',monospace;font-size:11px;cursor:pointer;">
+          Invert Mask
+        </button>
+      </div>
+    </section>
+
+    <!-- Right: WebGL 3D Fluttering Magazine + CenteredProjectInfoStack -->
+    <section class="mag-panel" aria-label="3D Magazine Project Stack">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);">02 · WEBGL MAGAZINE STACK</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);" id="magCounter">01 / 08</span>
+      </div>
+
+      <canvas id="magCanvas"></canvas>
+
+      <div>
+        <div class="info-stack">
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.14em;color:var(--muted);" id="projCat">PHOTOGRAPHY - PORTFOLIO</div>
+            <h2 style="font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:600;margin:4px 0 6px;line-height:1;" id="projTitle">Mathijs Hanenkamp</h2>
+            <p style="font-size:13px;line-height:1.5;color:var(--muted);margin:0;max-width:420px;" id="projDesc">Working with Hon Tran to bring Mathijs's vision and personality to his portfolio.</p>
+          </div>
+          <div class="swatch-row" id="swatchRow" title="Project Color Palette"></div>
+        </div>
+
+        <div class="proj-pager" id="projPager"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="awards-strip">
+    <span>RECOGNITIONS: FWA OF THE DAY · CSSDA WEBSITE OF THE DAY · BEHANCE UI GALLERY</span>
+    <span>DRAG OR WHEEL MAGAZINE STACK · HOVER HEAD FOR RAYCAST REVEAL</span>
+  </footer>
+
+  <!-- About Slide Drawer -->
+  <aside class="drawer" id="aboutDrawer" aria-label="About Huy Phan">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:12px;opacity:0.65;">ABOUT HUY PHAN</span>
+      <button id="closeAboutBtn" style="padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.3);background:transparent;color:#fff;cursor:pointer;">Close ✕</button>
+    </div>
+    <div style="max-width:740px;">
+      <p style="font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4vw,52px);line-height:1.15;margin:0 0 18px;">
+        "Hear me yapping about design, tactile motion systems, and digital storytelling."
+      </p>
+      <p style="font-size:15px;line-height:1.7;opacity:0.75;">
+        Creative director and visual designer focused on WebGL editorials, Framer interactive prototypes, and high-contrast typographic craft.
+      </p>
+    </div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:12px;opacity:0.55;">hello@huyml.co · Drop me a line</div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'https://esm.sh/three@0.170.0';
+
+    const PROJECTS = [
+      { category: "photography - portfolio", title: "Mathijs Hanenkamp", description: "Working with Hon Tran to bring Mathijs's vision and personality to his portfolio.", colorA: "#1E1E1E", colorB: "#FFFFFF", colorC: "#C0C0C0" },
+      { category: "brand - editorial", title: "Silent Waves", description: "A visual system balancing calm typography and high-contrast imagery.", colorA: "#0E2A47", colorB: "#F3EFE5", colorC: "#6FA8DC" },
+      { category: "studio - website", title: "North Arc", description: "A minimalist studio website with tactile transitions and sharp pacing.", colorA: "#202020", colorB: "#D9D9D9", colorC: "#A67C52" },
+      { category: "fashion - lookbook", title: "Noir Capsule", description: "Interactive editorial showcase built around rhythm, contrast, and motion.", colorA: "#141414", colorB: "#F7F4ED", colorC: "#B54434" },
+      { category: "product - system", title: "Vector Grid", description: "Component-driven product site focusing on clarity and structural balance.", colorA: "#16202A", colorB: "#EBF2F7", colorC: "#4D88B8" },
+      { category: "archive - publication", title: "Memory Atlas", description: "Web publication designed around sequence, space, and gentle transitions.", colorA: "#2B2118", colorB: "#F4EDE2", colorC: "#C99A6B" },
+      { category: "culture - campaign", title: "House of Noise", description: "Experimental digital campaign highlighting rhythm, texture, and typography.", colorA: "#1B1B1B", colorB: "#F0F0F0", colorC: "#D45D3A" },
+      { category: "motion - showcase", title: "Future Echo", description: "Exhibition showcase with layered type and high-contrast visual hierarchy.", colorA: "#14202B", colorB: "#EAF4FF", colorC: "#7FA8C8" }
+    ];
+
+    // ---------------------------------------------------------
+    // 1. PUSH LOADER REVEAL CURTAIN
+    // ---------------------------------------------------------
+    const pushLoader = document.getElementById('pushLoader');
+    const pushCurtain = document.getElementById('pushCurtain');
+    const pushCounter = document.getElementById('pushCounter');
+    function playPushIntro() {
+      pushLoader.classList.remove('is-done');
+      const start = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - start) / 1150);
+        const eased = p * p * (3 - 2 * p);
+        pushCurtain.style.left = `${eased * 100}%`;
+        pushCounter.textContent = String(Math.round(eased * 100));
+        if (p < 1) requestAnimationFrame(step);
+        else setTimeout(() => pushLoader.classList.add('is-done'), 180);
+      }
+      requestAnimationFrame(step);
+    }
+    playPushIntro();
+    document.getElementById('navReplay').addEventListener('click', playPushIntro);
+
+    // ---------------------------------------------------------
+    // 2. INTERACTIVE HEAD REVEAL CANVAS (3D Bust + Fluid Mask Reveal)
+    // ---------------------------------------------------------
+    const headPanel = document.getElementById('headPanel');
+    const headCanvas = document.getElementById('headCanvas');
+    const hCtx = headCanvas.getContext('2d');
+    const trailCanvas = document.createElement('canvas');
+    trailCanvas.width = 256; trailCanvas.height = 256;
+    const tCtx = trailCanvas.getContext('2d');
+    tCtx.fillStyle = '#000'; tCtx.fillRect(0, 0, 256, 256);
+
+    let hMouse = { tx: 0.5, ty: 0.45, sx: 0.5, sy: 0.45, inside: false };
+    let invertMask = false;
+    headPanel.addEventListener('pointermove', (e) => {
+      const r = headPanel.getBoundingClientRect();
+      hMouse.tx = (e.clientX - r.left) / r.width;
+      hMouse.ty = (e.clientY - r.top) / r.height;
+      hMouse.inside = true;
+    });
+    headPanel.addEventListener('pointerleave', () => { hMouse.inside = false; });
+    document.getElementById('toggleRevealMode').addEventListener('click', () => { invertMask = !invertMask; });
+
+    function drawHeadBust(ctx, w, h, cx, cy, sc, wireframe, t) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(sc, sc);
+      const tiltX = (hMouse.sx - 0.5) * 36;
+      const tiltY = (hMouse.sy - 0.5) * 26;
+
+      // Neck & shoulders
+      ctx.beginPath();
+      ctx.moveTo(-48, 88); ctx.lineTo(-105, 195); ctx.lineTo(105, 195); ctx.lineTo(48, 88);
+      ctx.closePath();
+      if (wireframe) {
+        ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 1.5; ctx.stroke();
+      } else {
+        ctx.fillStyle = '#252529'; ctx.fill();
+      }
+
+      // Sculpted Head Contour
+      ctx.save();
+      ctx.translate(tiltX * 0.45, tiltY * 0.45);
+      ctx.beginPath();
+      ctx.ellipse(0, -10, 76, 98, 0, 0, Math.PI * 2);
+      if (wireframe) {
+        ctx.strokeStyle = '#ff6b4a'; ctx.lineWidth = 2; ctx.stroke();
+        // Topographic latitude/longitude rings
+        for (let r = -60; r <= 60; r += 24) {
+          ctx.beginPath(); ctx.ellipse(0, -10 + r, Math.max(12, Math.sqrt(Math.max(0, 98 * 98 - r * r)) * 0.76), 12, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(111, 168, 220, ${0.4 + 0.3 * Math.sin(t * 2 + r)})`; ctx.lineWidth = 1.2; ctx.stroke();
+        }
+        // Glowing visor line
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(-44 + tiltX * 0.25, -24 + tiltY * 0.2, 88, 6);
+      } else {
+        const g = ctx.createLinearGradient(-70, -100, 70, 90);
+        g.addColorStop(0, '#e5e5e5'); g.addColorStop(0.6, '#8a8a8e'); g.addColorStop(1, '#262629');
+        ctx.fillStyle = g; ctx.fill();
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+
+    const maskBuf = document.createElement('canvas');
+    function renderHead(now) {
+      const w = headPanel.clientWidth || 600, h = headPanel.clientHeight || 540;
+      if (headCanvas.width !== w || headCanvas.height !== h) {
+        headCanvas.width = w; headCanvas.height = h;
+        maskBuf.width = w; maskBuf.height = h;
+      }
+      hMouse.sx += (hMouse.tx - hMouse.sx) * 0.14;
+      hMouse.sy += (hMouse.ty - hMouse.sy) * 0.14;
+      const t = now / 1000;
+
+      // Paint soft circular spotlight into persistent trail mask
+      tCtx.fillStyle = 'rgba(0,0,0,0.05)';
+      tCtx.fillRect(0, 0, 256, 256);
+      const rx = (hMouse.inside ? hMouse.sx : 0.5 + Math.cos(t * 0.7) * 0.14) * 256;
+      const ry = (hMouse.inside ? hMouse.sy : 0.45 + Math.sin(t * 0.9) * 0.1) * 256;
+      const rg = tCtx.createRadialGradient(rx, ry, 6, rx, ry, 62);
+      rg.addColorStop(0, 'rgba(255,255,255,0.95)');
+      rg.addColorStop(1, 'rgba(255,255,255,0)');
+      tCtx.fillStyle = rg;
+      tCtx.beginPath(); tCtx.arc(rx, ry, 62, 0, Math.PI * 2); tCtx.fill();
+
+      // Base cover portrait layer
+      hCtx.fillStyle = invertMask ? '#0b0e14' : '#18181b';
+      hCtx.fillRect(0, 0, w, h);
+      const cx = w * 0.5, cy = h * 0.52, sc = Math.min(w, h) / 420;
+      drawHeadBust(hCtx, w, h, cx, cy, sc, invertMask, t);
+
+      // Masked inner wireframe reveal composited via spotlight radius
+      const mCtx = maskBuf.getContext('2d');
+      mCtx.clearRect(0, 0, w, h);
+      mCtx.fillStyle = invertMask ? '#18181b' : '#090b10';
+      mCtx.fillRect(0, 0, w, h);
+      drawHeadBust(mCtx, w, h, cx, cy, sc, !invertMask, t);
+
+      hCtx.save();
+      hCtx.beginPath();
+      const spotX = hMouse.sx * w, spotY = hMouse.sy * h;
+      hCtx.arc(spotX, spotY, 108 + Math.sin(t * 3) * 6, 0, Math.PI * 2);
+      hCtx.clip();
+      hCtx.drawImage(maskBuf, 0, 0);
+      hCtx.strokeStyle = 'rgba(255,255,255,0.38)';
+      hCtx.lineWidth = 1.5;
+      hCtx.stroke();
+      hCtx.restore();
+
+      requestAnimationFrame(renderHead);
+    }
+    requestAnimationFrame(renderHead);
+
+    // ---------------------------------------------------------
+    // 3. WEBGL 3D MAGAZINE STACK + CENTERED INFO STACK
+    // ---------------------------------------------------------
+    const magCanvas = document.getElementById('magCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas: magCanvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
+    camera.position.set(0.4, 0.35, 6.2);
+    camera.lookAt(0, 0, 0);
+
+    function makePageTex(p) {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 680;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = p.colorB; ctx.fillRect(0, 0, 512, 680);
+      ctx.fillStyle = p.colorA; ctx.fillRect(34, 34, 444, 340);
+      ctx.fillStyle = p.colorC; ctx.beginPath(); ctx.arc(256, 204, 88, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = p.colorA;
+      ctx.font = '700 34px "Space Grotesk", sans-serif';
+      ctx.fillText(p.title, 34, 440);
+      ctx.font = '500 18px "JetBrains Mono", monospace';
+      ctx.fillText(p.category.toUpperCase(), 34, 480);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const pagesGroup = new THREE.Group();
+    scene.add(pagesGroup);
+    const pageMeshes = PROJECTS.map((p, i) => {
+      const geo = new THREE.PlaneGeometry(2.1, 2.75, 14, 14);
+      // Shift geometry pivot to left spine edge (-width * 0.5) matching vec3 rotationCenter = vec3(-uPageWidth*0.5,0,0)
+      geo.translate(1.05, 0, 0);
+      const mat = new THREE.MeshBasicMaterial({ map: makePageTex(p), side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(-1.05, 0, -i * 0.08);
+      pagesGroup.add(mesh);
+      return mesh;
+    });
+
+    let activeMagIdx = 0;
+    let magProgress = 0;
+    let targetMagIdx = 0;
+
+    function selectProject(idx) {
+      targetMagIdx = ((idx % PROJECTS.length) + PROJECTS.length) % PROJECTS.length;
+      const p = PROJECTS[targetMagIdx];
+      document.getElementById('magCounter').textContent = `${String(targetMagIdx + 1).padStart(2, '0')} / 08`;
+      document.getElementById('projCat').textContent = p.category.toUpperCase();
+      document.getElementById('projTitle').textContent = p.title;
+      document.getElementById('projDesc').textContent = p.description;
+      document.getElementById('swatchRow').innerHTML = [p.colorA, p.colorB, p.colorC]
+        .map((hex) => `<span class="swatch" style="background:${hex}" title="${hex}"></span>`)
+        .join('');
+      [...document.getElementById('projPager').children].forEach((b, i) => b.classList.toggle('is-active', i === targetMagIdx));
+    }
+
+    PROJECTS.forEach((p, idx) => {
+      const b = document.createElement('button');
+      b.className = 'proj-chip';
+      b.textContent = p.title;
+      b.addEventListener('click', () => selectProject(idx));
+      document.getElementById('projPager').appendChild(b);
+    });
+    selectProject(0);
+
+    magCanvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (e.deltaY > 10) selectProject(targetMagIdx + 1);
+      else if (e.deltaY < -10) selectProject(targetMagIdx - 1);
+    }, { passive: false });
+
+    function resizeMag() {
+      const w = magCanvas.clientWidth || 500, h = magCanvas.clientHeight || 320;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resizeMag);
+    resizeMag();
+
+    function tickMag(now) {
+      const t = now / 1000;
+      magProgress += (targetMagIdx - magProgress) * 0.12;
+      pageMeshes.forEach((mesh, i) => {
+        const diff = i - magProgress;
+        // Turn flipped pages open to -PI*0.75 while fanning trailing pages cleanly
+        const targetRot = diff < 0 ? Math.max(-Math.PI * 0.85, diff * Math.PI * 0.85) : diff * 0.12;
+        mesh.rotation.y = targetRot;
+        mesh.position.z = -Math.abs(diff) * 0.12;
+      });
+      pagesGroup.rotation.x = Math.sin(t * 0.6) * 0.04;
+      pagesGroup.rotation.z = Math.cos(t * 0.5) * 0.025;
+      renderer.render(scene, camera);
+      requestAnimationFrame(tickMag);
+    }
+    requestAnimationFrame(tickMag);
+
+    // Drawer + Email Copy
+    const aboutDrawer = document.getElementById('aboutDrawer');
+    document.getElementById('navAbout').addEventListener('click', () => aboutDrawer.classList.add('is-open'));
+    document.getElementById('closeAboutBtn').addEventListener('click', () => aboutDrawer.classList.remove('is-open'));
+    document.getElementById('navWork').addEventListener('click', () => aboutDrawer.classList.remove('is-open'));
+
+    const emailBtn = document.getElementById('copyEmailBtn');
+    emailBtn.addEventListener('click', () => {
+      navigator.clipboard?.writeText('hello@huyml.co').catch(() => {});
+      emailBtn.textContent = 'Copied!';
+      setTimeout(() => { emailBtn.textContent = 'hello@huyml.co'; }, 1600);
+    });
+  </script>
+</body>
+</html>

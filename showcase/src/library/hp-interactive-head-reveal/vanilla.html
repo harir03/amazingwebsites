@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Interactive Head Reveal — Huy Phan</title>
+<style>
+  body { margin:0; background:#18181b; height:100vh; overflow:hidden; font-family:monospace; }
+  canvas { width:100vw; height:100vh; display:block; cursor:crosshair; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d'), buf=document.createElement('canvas');
+let tx=.5, ty=.5, sx=.5, sy=.5;
+c.onpointermove=e=>{tx=e.clientX/innerWidth; ty=e.clientY/innerHeight;};
+function bust(x, cx, cy, wire){
+  x.save(); x.translate(cx,cy);
+  x.beginPath(); x.ellipse(0,-10,74,94,0,0,7);
+  if(wire){ x.strokeStyle='#ff6b4a'; x.lineWidth=2; x.stroke(); x.fillStyle='#facc15'; x.fillRect(-40,-20,80,5); }
+  else { x.fillStyle='#a1a1aa'; x.fill(); }
+  x.restore();
+}
+function tick(){
+  c.width=buf.width=innerWidth; c.height=buf.height=innerHeight;
+  sx+=(tx-sx)*.15; sy+=(ty-sy)*.15;
+  ctx.fillStyle='#18181b'; ctx.fillRect(0,0,c.width,c.height);
+  bust(ctx, c.width/2, c.height/2, false);
+  const bx=buf.getContext('2d'); bx.fillStyle='#090b10'; bx.fillRect(0,0,buf.width,buf.height);
+  bust(bx, buf.width/2, buf.height/2, true);
+  ctx.save(); ctx.beginPath(); ctx.arc(sx*c.width, sy*c.height, 110, 0, 7); ctx.clip();
+  ctx.drawImage(buf,0,0); ctx.strokeStyle='#fff6'; ctx.stroke(); ctx.restore();
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>
