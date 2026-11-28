@@ -1,10 +1,11 @@
 import { motion } from "framer-motion";
-import { forwardRef } from "react";
+import { forwardRef, useRef } from "react";
 import { Check, Copy, Volume2 } from "lucide-react";
 import type { CatalogComponent } from "../data/catalog";
 import { CATEGORY_LABEL, THEME_BY_ID } from "../data/themes";
 import { useCopy } from "../hooks/toast";
 import { parseBezier } from "../lib/easing";
+import { useCardSpotlight } from "../lib/gsapMotion";
 import { morphProps, paths } from "../lib/router";
 import { Link } from "./Link";
 import { CurveTile } from "./CurveTile";
@@ -18,6 +19,16 @@ interface Props {
 
 export const ComponentCard = forwardRef<HTMLElement, Props>(function ComponentCard({ item, showSite = true }, ref) {
   const { copy, copiedKey } = useCopy();
+  const cardRef = useRef<HTMLElement | null>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  useCardSpotlight(cardRef, previewRef);
+
+  const setRefs = (el: HTMLElement | null) => {
+    cardRef.current = el;
+    if (typeof ref === "function") ref(el);
+    else if (ref) ref.current = el;
+  };
+
   const accent = THEME_BY_ID[item.site.theme].accent;
   const curve = parseBezier(item.motionSpecs.easingCurve);
   const copied = copiedKey === `prompt-${item.id}`;
@@ -25,13 +36,13 @@ export const ComponentCard = forwardRef<HTMLElement, Props>(function ComponentCa
 
   return (
     <motion.article
-      ref={ref}
+      ref={setRefs}
       layout
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className="group relative flex flex-col rounded-2xl border border-rule bg-surface p-3 sm:p-4 transition-all duration-300 hover:border-purple/40 hover:shadow-[0_12px_32px_-8px_var(--accent-purple-glow)]"
+      className="gsap-spotlight group relative flex flex-col rounded-2xl border border-rule bg-surface p-3 sm:p-4 transition-all duration-300 hover:border-purple/40 hover:shadow-[0_12px_32px_-8px_var(--accent-purple-glow)]"
     >
       {/* Top badges: Category + Theme Archetype indicator */}
       <div className="mb-2.5 flex items-center justify-between text-[12px]">
@@ -45,7 +56,10 @@ export const ComponentCard = forwardRef<HTMLElement, Props>(function ComponentCa
       </div>
 
       {/* Live Preview Container: Component running interactively */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-rule/60 bg-stage transition-transform duration-500 ease-out-expo group-hover:scale-[1.01]">
+      <div
+        ref={previewRef}
+        className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-rule/60 bg-stage transition-transform duration-500 ease-out-expo group-hover:scale-[1.01]"
+      >
         <div {...morphProps(key)} className="h-full w-full">
           <LivePreview componentId={item.id} designWidth={760} />
         </div>

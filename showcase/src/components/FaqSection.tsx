@@ -35,7 +35,7 @@ export function FaqSection() {
   return (
     <section className="my-20 sm:my-28">
       {/* V7 Labs Editorial Headline */}
-      <div className="mb-10 sm:mb-12 max-w-2xl">
+      <div data-gsap="section" className="mb-10 sm:mb-12 max-w-2xl">
         <span className="text-xs font-mono uppercase tracking-wider text-muted">Frequently Asked Questions</span>
         <h2 className="type-display text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-ink mt-1">
           Questions? We've got answers.
@@ -46,13 +46,14 @@ export function FaqSection() {
       </div>
 
       {/* Accordion List */}
-      <div className="max-w-3xl space-y-3">
+      <div data-gsap="stagger-group" className="max-w-3xl space-y-3">
         {FAQS.map((faq, idx) => {
           const isOpen = openIndex === idx;
           return (
             <div
               key={idx}
-              className={`overflow-hidden rounded-xl border transition-all ${
+              data-gsap="stagger-item"
+              className={`overflow-hidden rounded-xl border transition-colors ${
                 isOpen
                   ? "border-rule-strong bg-surface shadow-xs"
                   : "border-rule bg-surface/70 hover:border-rule-strong"

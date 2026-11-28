@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
-import { forwardRef } from "react";
+import { forwardRef, useRef } from "react";
 import type { WebsiteEntry } from "../data/types";
 import { THEME_BY_ID } from "../data/themes";
+import { useCardSpotlight } from "../lib/gsapMotion";
 import { morphProps, paths } from "../lib/router";
 import { posterOf } from "../lib/source";
 import { useServerStatus } from "../hooks/useServerStatus";
@@ -10,6 +11,16 @@ import { SiteTile } from "./CurveTile";
 import { LivePreview } from "./LivePreview";
 
 export const SiteCard = forwardRef<HTMLElement, { site: WebsiteEntry }>(function SiteCard({ site }, ref) {
+  const cardRef = useRef<HTMLElement | null>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  useCardSpotlight(cardRef, previewRef);
+
+  const setRefs = (el: HTMLElement | null) => {
+    cardRef.current = el;
+    if (typeof ref === "function") ref(el);
+    else if (ref) ref.current = el;
+  };
+
   const key = `s:${site.id}`;
   const theme = THEME_BY_ID[site.theme];
   const status = useServerStatus(site.localDevUrl);
@@ -20,13 +31,13 @@ export const SiteCard = forwardRef<HTMLElement, { site: WebsiteEntry }>(function
 
   return (
     <motion.article
-      ref={ref}
+      ref={setRefs}
       layout
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className="group relative flex flex-col rounded-2xl border border-rule bg-surface p-3.5 sm:p-5 transition-all duration-300 hover:border-purple/40 hover:shadow-[0_12px_32px_-8px_var(--accent-purple-glow)]"
+      className="gsap-spotlight group relative flex flex-col rounded-2xl border border-rule bg-surface p-3.5 sm:p-5 transition-all duration-300 hover:border-purple/40 hover:shadow-[0_12px_32px_-8px_var(--accent-purple-glow)]"
     >
       {/* Top Header: Archetype Tag + Status Indicator */}
       <div className="mb-2.5 flex items-center justify-between text-[12px]">
@@ -53,7 +64,10 @@ export const SiteCard = forwardRef<HTMLElement, { site: WebsiteEntry }>(function
       </div>
 
       {/* Poster Preview */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-rule/60 bg-stage transition-transform duration-500 ease-out-expo group-hover:scale-[1.01]">
+      <div
+        ref={previewRef}
+        className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-rule/60 bg-stage transition-transform duration-500 ease-out-expo group-hover:scale-[1.01]"
+      >
         <div {...morphProps(key)} className="h-full w-full">
           <LivePreview componentId={posterOf(site)} designWidth={820} />
         </div>

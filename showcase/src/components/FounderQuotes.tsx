@@ -20,7 +20,7 @@ export function FounderQuotes() {
   return (
     <section className="my-20 sm:my-28">
       {/* V7 Labs Editorial Headline */}
-      <div className="mb-12">
+      <div data-gsap="section" className="mb-12">
         <span className="text-xs font-mono uppercase tracking-wider text-muted">Testimonials</span>
         <h2 className="type-display text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-ink mt-1">
           What engineers and founders are saying.
@@ -28,13 +28,14 @@ export function FounderQuotes() {
       </div>
 
       {/* Editorial Quote Cards matching V7 Labs */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div data-gsap="stagger-group" className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {TESTIMONIALS.map((t, idx) => (
           <motion.div
             key={idx}
+            data-gsap="stagger-item"
             whileHover={{ y: -3 }}
             transition={{ duration: 0.2 }}
-            className={`flex flex-col justify-between rounded-2xl border p-7 sm:p-8 transition-all ${
+            className={`gsap-spotlight flex flex-col justify-between rounded-2xl border p-7 sm:p-8 transition-colors transition-shadow ${
               t.highlight
                 ? "border-rule-strong bg-surface shadow-md"
                 : "border-rule bg-surface/70 hover:border-rule-strong"

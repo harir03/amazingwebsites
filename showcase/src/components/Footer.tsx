@@ -10,7 +10,7 @@ export function Footer() {
     <footer className="relative mt-20 overflow-hidden pt-8 pb-14 border-t border-rule">
       {/* V7 Labs Style Call-to-Action Card */}
       <div className="relative mx-auto max-w-5xl px-4 sm:px-6 mb-20">
-        <div className="relative overflow-hidden rounded-3xl border border-rule bg-surface p-8 sm:p-14 text-center shadow-sm">
+        <div data-gsap="footer-cta" className="relative overflow-hidden rounded-3xl border border-rule bg-surface p-8 sm:p-14 text-center shadow-sm">
           {/* V7 Monogram Badge */}
           <div className="mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-ink text-page font-mono text-sm font-black shadow-sm">
             FC

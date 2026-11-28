@@ -68,20 +68,21 @@ export function V7ArchetypeSelector({ onSelectTheme }: Props) {
   return (
     <section className="my-20 sm:my-28">
       {/* Editorial Serif Heading matching V7 Labs */}
-      <div className="mb-10 sm:mb-12">
+      <div data-gsap="section" className="mb-10 sm:mb-12">
         <h2 className="type-display text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-ink">
           Pick your archetype. See the components at work.
         </h2>
       </div>
 
       {/* 3-Column V7 Style Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div data-gsap="stagger-group" className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {ARCHETYPES.map((arch) => (
           <motion.div
             key={arch.id}
+            data-gsap="stagger-item"
             whileHover={{ y: -3 }}
             transition={{ duration: 0.2 }}
-            className="flex flex-col justify-between rounded-2xl border border-rule bg-surface p-7 sm:p-8 hover:border-rule-strong hover:shadow-lg transition-all"
+            className="gsap-spotlight flex flex-col justify-between rounded-2xl border border-rule bg-surface p-7 sm:p-8 hover:border-rule-strong hover:shadow-lg transition-colors transition-shadow"
           >
             <div>
               <div className="flex items-center gap-2 mb-3">

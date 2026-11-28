@@ -7,7 +7,7 @@ export function V7WorkflowBento() {
   return (
     <section className="my-20 sm:my-28">
       {/* V7 Editorial Serif Title & Subtitle */}
-      <div className="max-w-3xl mb-12">
+      <div data-gsap="section" className="max-w-3xl mb-12">
         <h2 className="type-display text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-ink">
           Build frontend workflows on everything your team knows.
         </h2>
@@ -17,9 +17,9 @@ export function V7WorkflowBento() {
       </div>
 
       {/* 4-Panel Bento Layout matching V7 Labs */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div data-gsap="stagger-group" className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Panel 1: Component Pipeline & Status Table */}
-        <div className="flex flex-col justify-between rounded-2xl border border-rule bg-surface p-7 sm:p-8 hover:border-rule-strong transition-all">
+        <div data-gsap="stagger-item" className="flex flex-col justify-between rounded-2xl border border-rule bg-surface p-7 sm:p-8 hover:border-rule-strong transition-colors">
           <div>
             <span className="inline-flex items-center gap-1 rounded-full bg-tray px-3 py-1 text-xs font-medium text-muted">
               +{STATS.components} Forensic Bits ready to use
@@ -87,7 +87,7 @@ export function V7WorkflowBento() {
         </div>
 
         {/* Panel 2: Dual Code Formats (React + Vanilla HTML) */}
-        <div className="flex flex-col justify-between rounded-2xl border border-rule bg-surface p-7 sm:p-8 hover:border-rule-strong transition-all">
+        <div data-gsap="stagger-item" className="flex flex-col justify-between rounded-2xl border border-rule bg-surface p-7 sm:p-8 hover:border-rule-strong transition-colors">
           <div>
             <span className="inline-flex items-center gap-1 rounded-full bg-tray px-3 py-1 text-xs font-medium text-muted">
               Dual drop-in formats
@@ -128,7 +128,7 @@ export function LiquidGlassNav({ items }: NavProps) {
         </div>
 
         {/* Panel 3: Knowledge Graph Node Network (V7 Labs Signature Visual) */}
-        <div className="flex flex-col justify-between rounded-2xl border border-rule bg-surface p-7 sm:p-8 hover:border-rule-strong transition-all">
+        <div data-gsap="stagger-item" className="flex flex-col justify-between rounded-2xl border border-rule bg-surface p-7 sm:p-8 hover:border-rule-strong transition-colors">
           <div>
             <span className="inline-flex items-center gap-1 rounded-full bg-tray px-3 py-1 text-xs font-medium text-muted">
               Your codebase's context layer
@@ -141,7 +141,7 @@ export function LiquidGlassNav({ items }: NavProps) {
           {/* Interactive Graph Node Graphic matching V7's a16z graph */}
           <div className="relative mt-6 flex h-48 items-center justify-center rounded-xl border border-rule bg-tray/30 overflow-hidden">
             {/* Connecting lines */}
-            <svg className="absolute inset-0 h-full w-full stroke-rule-strong/70" fill="none">
+            <svg className="gsap-dash-flow absolute inset-0 h-full w-full stroke-rule-strong/70" fill="none">
               <line x1="50%" y1="50%" x2="25%" y2="28%" strokeWidth="1.2" strokeDasharray="3 3" />
               <line x1="50%" y1="50%" x2="75%" y2="28%" strokeWidth="1.2" strokeDasharray="3 3" />
               <line x1="50%" y1="50%" x2="20%" y2="72%" strokeWidth="1.2" strokeDasharray="3 3" />
@@ -149,21 +149,21 @@ export function LiquidGlassNav({ items }: NavProps) {
             </svg>
 
             {/* Central Node */}
-            <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full bg-ink text-page font-mono text-xs font-bold shadow-md">
+            <div data-gsap="bento-hub" className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full bg-ink text-page font-mono text-xs font-bold shadow-md">
               <span>FC Hub</span>
             </div>
 
             {/* Satellite Nodes */}
-            <div className="absolute top-5 left-10 rounded-full border border-rule bg-surface px-2.5 py-1 text-[11px] font-medium text-ink shadow-xs">
+            <div data-gsap="bento-node" className="absolute top-5 left-10 rounded-full border border-rule bg-surface px-2.5 py-1 text-[11px] font-medium text-ink shadow-xs">
               6G Orbit 3D
             </div>
-            <div className="absolute top-5 right-10 rounded-full border border-rule bg-surface px-2.5 py-1 text-[11px] font-medium text-ink shadow-xs">
+            <div data-gsap="bento-node" className="absolute top-5 right-10 rounded-full border border-rule bg-surface px-2.5 py-1 text-[11px] font-medium text-ink shadow-xs">
               Alan Menken
             </div>
-            <div className="absolute bottom-5 left-8 rounded-full border border-rule bg-surface px-2.5 py-1 text-[11px] font-medium text-ink shadow-xs">
+            <div data-gsap="bento-node" className="absolute bottom-5 left-8 rounded-full border border-rule bg-surface px-2.5 py-1 text-[11px] font-medium text-ink shadow-xs">
               Overworld Audio
             </div>
-            <div className="absolute bottom-5 right-8 rounded-full border border-rule bg-surface px-2.5 py-1 text-[11px] font-medium text-ink shadow-xs">
+            <div data-gsap="bento-node" className="absolute bottom-5 right-8 rounded-full border border-rule bg-surface px-2.5 py-1 text-[11px] font-medium text-ink shadow-xs">
               Recursive Glass
             </div>
           </div>
@@ -176,7 +176,7 @@ export function LiquidGlassNav({ items }: NavProps) {
         </div>
 
         {/* Panel 4: MCP & AI Coding Agent Standard */}
-        <div className="flex flex-col justify-between rounded-2xl border border-rule bg-surface p-7 sm:p-8 hover:border-rule-strong transition-all">
+        <div data-gsap="stagger-item" className="flex flex-col justify-between rounded-2xl border border-rule bg-surface p-7 sm:p-8 hover:border-rule-strong transition-colors">
           <div>
             <span className="inline-flex items-center gap-1 rounded-full bg-tray px-3 py-1 text-xs font-medium text-muted">
               MCP &amp; AI Agent Standard

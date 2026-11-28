@@ -246,6 +246,40 @@
   border: 1px solid var(--navbar-border);
 }
 
+/* GSAP Cursor Spotlight Overlay on Component & Site Cards */
+.gsap-spotlight {
+  position: relative;
+}
+.gsap-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--spot-o, 0);
+  transition: opacity 0.25s ease;
+  background: radial-gradient(
+    340px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 91, 36, 0.11),
+    transparent 68%
+  );
+  z-index: 1;
+}
+.dark .gsap-spotlight::before {
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 91, 36, 0.16),
+    transparent 70%
+  );
+}
+
+@keyframes dashFlow {
+  to { stroke-dashoffset: -24; }
+}
+.gsap-dash-flow line {
+  animation: dashFlow 1.8s linear infinite;
+}
+
 /* Page View Transitions */
 ::view-transition-old(root),
 ::view-transition-new(root) {

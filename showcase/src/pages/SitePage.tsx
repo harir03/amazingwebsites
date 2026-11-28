@@ -13,6 +13,7 @@ import type { WebsiteEntry } from "../data/types";
 import { useCopy } from "../hooks/toast";
 import { useServerStatus } from "../hooks/useServerStatus";
 import { morphProps, useClaimMorph, useDocumentTitle, useFocusOnNavigate } from "../lib/router";
+import { usePageGsap } from "../lib/gsapMotion";
 import { posterOf } from "../lib/source";
 import { NotFoundPage } from "./NotFoundPage";
 
@@ -63,9 +64,11 @@ function Poster({ site }: { site: WebsiteEntry }) {
 export function SitePage({ id }: { id: string }) {
   const site = CATALOG.find((s) => s.id === id);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
   useDocumentTitle(site?.title ?? "Not found");
   useFocusOnNavigate(headingRef, id);
   useClaimMorph(`s:${id}`);
+  usePageGsap(pageRef, id);
   const { copy, copiedKey } = useCopy();
   const status = useServerStatus(site?.localDevUrl ?? "http://localhost:1/");
 
@@ -90,11 +93,13 @@ export function SitePage({ id }: { id: string }) {
     );
 
   return (
-    <div className="px-4 pt-5 sm:px-8 lg:px-10">
+    <div ref={pageRef} className="px-4 pt-5 sm:px-8 lg:px-10">
       <div className="grid gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <Poster site={site} key={site.id} />
+        <div data-gsap="page-in">
+          <Poster site={site} key={site.id} />
+        </div>
 
-        <div className="min-w-0 xl:pt-2">
+        <div data-gsap="page-in" className="min-w-0 xl:pt-2">
           <SiteTile palette={site.palette} size={52} />
           <h1 ref={headingRef} tabIndex={-1} className="type-display mt-5 text-[clamp(44px,5vw,72px)] leading-[0.93] focus:outline-none">
             {site.title}

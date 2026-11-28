@@ -1,6 +1,7 @@
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { CornerDownRight, Search, SearchX, X, ArrowDown, Layers, ArrowUpRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { refreshScrollTriggers, useHomeGsap } from "../lib/gsapMotion";
 import { ComponentCard } from "../components/ComponentCard";
 import { SiteCard } from "../components/SiteCard";
 import { Specimen } from "../components/Specimen";
@@ -60,6 +61,16 @@ const SUGGESTIONS = [
   ["Web Audio", "audio"],
 ] as const;
 
+const PARTNERS = [
+  "6G STUDIO",
+  "ALAN MENKEN",
+  "BELGRADE ARBOR",
+  "DON'T LOOK UP",
+  "OVERWORLD AUDIO",
+  "RECURSIVE",
+  "THE DESIGN SOCIETY",
+] as const;
+
 function FilterPill({
   selected,
   onClick,
@@ -100,10 +111,13 @@ export function HomePage() {
   const set = (patch: Partial<HomeState>) => setState((s) => ({ ...s, ...patch }));
   const headingRef = useRef<HTMLHeadingElement>(null);
   const galleryRef = useRef<HTMLElement>(null);
+  const homeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => write(state), [state]);
   useDocumentTitle(null);
   useFocusOnNavigate(headingRef, "home");
+  useHomeGsap(homeRef);
+  useEffect(() => refreshScrollTriggers(), [state.view, state.cat, state.theme, state.q]);
 
   const found = useMemo(() => searchComponents(ALL_COMPONENTS, state.q), [state.q]);
 
@@ -140,7 +154,12 @@ export function HomePage() {
   };
 
   return (
-    <div className="relative min-h-screen px-4 sm:px-6 lg:px-12">
+    <div ref={homeRef} className="relative min-h-screen px-4 sm:px-6 lg:px-12">
+      <div
+        data-gsap="scroll-bar"
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 left-0 right-0 z-50 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-orange-500 via-amber-400 to-orange-500"
+      />
       {/* V7 Labs Style Hero Section */}
       <section className="relative z-10 pt-16 pb-14 sm:pt-28 sm:pb-20 flex flex-col items-center text-center max-w-4xl mx-auto overflow-hidden">
         {/* Converging Stream Particles from V7 Labs */}
@@ -152,13 +171,17 @@ export function HomePage() {
           tabIndex={-1}
           className="type-display text-[clamp(44px,6.8vw,86px)] leading-[0.98] font-normal tracking-tight text-ink focus:outline-none max-w-3xl"
         >
-          Complex UI physics.
+          <span data-gsap="hero-line" className="inline-block">
+            Complex UI physics.
+          </span>
           <br />
-          Zero room for <em className="italic font-normal">error</em>.
+          <span data-gsap="hero-line" className="inline-block">
+            Zero room for <em className="italic font-normal">error</em>.
+          </span>
         </h1>
 
         {/* Subtitle */}
-        <p className="mt-6 max-w-[56ch] text-[16px] sm:text-[18px] leading-relaxed text-muted">
+        <p data-gsap="hero-sub" className="mt-6 max-w-[56ch] text-[16px] sm:text-[18px] leading-relaxed text-muted">
           Frontend Copied automates the forensic extraction of {STATS.sites} award-winning web applications into {STATS.components} drop-in components. Pure React + Tailwind TypeScript and standalone Vanilla HTML, with measured cubic-beziers and copy-ready AI prompts.
         </p>
 
@@ -166,45 +189,46 @@ export function HomePage() {
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5 z-10">
           <button
             type="button"
+            data-gsap="hero-cta"
             onClick={toGallery}
             className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[14.5px] font-semibold text-page shadow-sm hover:opacity-90 active:scale-[0.98] transition-all"
           >
-            <span>Explore {STATS.components} Components</span>
-            <ArrowDown className="h-4 w-4" />
+            <span data-gsap="magnetic" className="inline-flex items-center gap-2">
+              <span>Explore {STATS.components} Components</span>
+              <ArrowDown className="h-4 w-4" />
+            </span>
           </button>
 
           <button
             type="button"
+            data-gsap="hero-cta"
             onClick={() => {
               set({ view: "sites" });
               toGallery();
             }}
             className="inline-flex items-center gap-2 rounded-full border border-rule bg-surface px-6 py-3.5 text-[14px] font-medium text-ink hover:border-rule-strong hover:bg-tray transition-all shadow-2xs"
           >
-            <Layers className="h-4 w-4 text-orange-500" />
-            <span>{STATS.sites} Archetype Stacks</span>
+            <span data-gsap="magnetic" className="inline-flex items-center gap-2">
+              <Layers className="h-4 w-4 text-orange-500" />
+              <span>{STATS.sites} Archetype Stacks</span>
+            </span>
           </button>
         </div>
 
         {/* V7 Labs Partner Logo Bar: "Shaping the future of..." */}
-        <div className="mt-16 pt-8 border-t border-rule/60 w-full max-w-2xl z-10">
+        <div data-gsap="hero-bar" className="mt-16 pt-8 border-t border-rule/60 w-full max-w-2xl z-10">
           <p className="text-[12.5px] font-serif text-muted mb-4">
             Shaping the <em className="italic text-ink font-serif">future</em> of forensic web engineering
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5 text-xs font-semibold text-muted tracking-wider">
-            <span className="hover:text-orange-500 transition-colors">6G STUDIO</span>
-            <span className="text-rule-strong font-light">/</span>
-            <span className="hover:text-orange-500 transition-colors">ALAN MENKEN</span>
-            <span className="text-rule-strong font-light">/</span>
-            <span className="hover:text-orange-500 transition-colors">BELGRADE ARBOR</span>
-            <span className="text-rule-strong font-light">/</span>
-            <span className="hover:text-orange-500 transition-colors">DON'T LOOK UP</span>
-            <span className="text-rule-strong font-light">/</span>
-            <span className="hover:text-orange-500 transition-colors">OVERWORLD AUDIO</span>
-            <span className="text-rule-strong font-light">/</span>
-            <span className="hover:text-orange-500 transition-colors">RECURSIVE</span>
-            <span className="text-rule-strong font-light">/</span>
-            <span className="hover:text-orange-500 transition-colors">THE DESIGN SOCIETY</span>
+            {PARTNERS.map((name, idx) => (
+              <span key={name} className="inline-flex items-center gap-7">
+                {idx > 0 && <span className="text-rule-strong font-light -ml-4">/</span>}
+                <span data-gsap="hero-partner" className="hover:text-orange-500 transition-colors">
+                  {name}
+                </span>
+              </span>
+            ))}
           </div>
         </div>
       </section>
@@ -213,7 +237,7 @@ export function HomePage() {
       <V7ArchetypeSelector onSelectTheme={handleSelectTheme} />
 
       {/* Live Interactive Specimen Stage */}
-      <div className="mx-auto max-w-4xl my-16">
+      <div data-gsap="section" className="mx-auto max-w-4xl my-16">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <span className="text-xs font-mono uppercase tracking-wider text-muted">Real-Time Inspection Stage</span>
