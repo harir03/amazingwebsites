@@ -5,7 +5,7 @@
   "description": "Faithful open-source recreation of The Design Society Lyon (https://www.thedesignsociety.fr/)",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --port 5173",
     "build": "vite build",
     "preview": "vite preview"
   },

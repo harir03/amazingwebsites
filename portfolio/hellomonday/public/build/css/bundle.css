@@ -1,0 +1,191 @@
+@font-face {
+  font-family: 'ClarendonLocal';
+  src: url('/assets/fonts/383D05_0_0.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'NBIntlLight';
+  src: url('/assets/fonts/nb_international_pro_light-webfont.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'NBIntl';
+  src: url('/assets/fonts/nb_international_pro_regular-webfont.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #f8f6f5; color: #191919;
+  font-family: 'NBIntlLight', 'Inter', system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+
+#SiteWrapper { position: relative; min-height: 100vh; }
+
+/* Interactive Spring Dot Fluid Background Canvas */
+#BackgroundRenderer {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+}
+#BackgroundRenderer .container,
+#BackgroundRenderer .innerContainer,
+#BackgroundRenderer canvas {
+  width: 100%; height: 100%; display: block;
+}
+
+/* Boot Intro Curtain */
+.Intro {
+  position: fixed; inset: 0; z-index: 90;
+  background: #141414; color: #f8f6f5;
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem; text-align: center;
+  transition: opacity 0.75s cubic-bezier(0.25, 0.46, 0.45, 0.94), visibility 0s linear 0.75s;
+}
+.Intro.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.Intro .title {
+  font-family: 'ClarendonLocal', Georgia, serif;
+  font-size: clamp(2rem, 5vw, 3.8rem);
+  margin-bottom: 1rem;
+}
+.Intro .body {
+  max-width: 580px; margin: 0 auto; font-size: 1.05rem; line-height: 1.6; opacity: 0.78;
+}
+
+/* Fixed Logo */
+.logo {
+  position: fixed; top: 28px; left: clamp(20px, 4vw, 56px); z-index: 60;
+}
+.logo svg { width: 68px; height: auto; fill: #191919; display: block; transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+.logo:hover svg { transform: scale(1.06); }
+
+/* Burger Toggle & Close */
+.burgers {
+  position: fixed; top: 26px; right: clamp(20px, 4vw, 56px); z-index: 75;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: #191919; display: grid; place-items: center;
+  cursor: pointer; transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.burgers:hover { transform: scale(1.08); }
+.burgers svg { width: 19px; height: 15px; pointer-events: none; }
+.burgers .hitarea { position: absolute; inset: 0; }
+
+.closeBulge {
+  position: fixed; top: 26px; right: clamp(20px, 4vw, 56px); z-index: 76;
+  width: 44px; height: 44px; display: none; place-items: center; cursor: pointer;
+}
+.closeBulge.is-open { display: grid; }
+.closeBulge .bulge { display: none; }
+.closeBulge .close { background: #fff; border-radius: 50%; }
+
+/* Navigation Drawer */
+.MainMenu {
+  position: fixed; inset: 0; z-index: 70;
+  background: rgba(25, 25, 25, 0.96); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94), visibility 0s linear 0.45s;
+}
+.MainMenu.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+.MainMenu .innerContainer {
+  width: min(1100px, 90vw); display: flex; flex-wrap: wrap;
+  justify-content: space-between; align-items: center; gap: 3rem;
+}
+.MainMenu .staticLogo svg { width: 160px; height: auto; fill: #fff; }
+.MainMenu .MenuItems { display: flex; flex-direction: column; gap: 0.75rem; }
+.MainMenu .MenuItems a {
+  display: inline-flex; align-items: center; gap: 1rem;
+  font-family: 'ClarendonLocal', Georgia, serif;
+  font-size: clamp(2rem, 4.5vw, 3.6rem);
+  transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94), color 0.25s;
+}
+.MainMenu .MenuItems a:hover { transform: translateX(12px); color: #ffd25a; }
+.MainMenu .dotContainer { width: 10px; height: 10px; border-radius: 50%; background: #ffd25a; opacity: 0.4; }
+.MainMenu .MenuItems a:hover .dotContainer { opacity: 1; transform: scale(1.3); }
+.MainMenu .MenuSocial .links { display: flex; gap: 1.25rem; margin-top: 2rem; font-size: 0.9rem; opacity: 0.75; }
+
+/* Template Layer */
+#TemplateLayer { position: relative; z-index: 2; }
+.container { width: min(1320px, 92vw); margin: 0 auto; }
+
+/* Hero Module */
+.HeroModule {
+  min-height: 92vh; padding: 110px 0 60px; display: flex; align-items: center;
+}
+.HeroModule .innerContainer {
+  display: grid; grid-template-columns: 1fr; gap: 2rem; align-items: center; width: 100%;
+}
+@media (min-width: 860px) {
+  .HeroModule .innerContainer { grid-template-columns: 1.15fr 0.85fr; }
+}
+.HeroModule .countdown { display: flex; align-items: center; gap: 0.75rem; font-family: 'NBIntl', sans-serif; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.HeroModule .countdown svg { width: 22px; height: 22px; }
+.HeroModule .headlineText { grid-column: 1 / 2; }
+.HeroModule .headlineText .title {
+  font-size: clamp(1rem, 1.8vw, 1.35rem); font-weight: 400; color: #555; margin: 0 0 0.75rem;
+}
+.HeroModule .headlineText .headline {
+  font-family: 'ClarendonLocal', Georgia, serif;
+  font-size: clamp(3rem, 7.5vw, 6.2rem); font-weight: 300; line-height: 0.96; margin: 0;
+  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.3s ease;
+}
+.HeroModule .headlineText .headline.is-switching { opacity: 0; transform: translateY(14px); }
+.HeroModule .animationContainer {
+  grid-column: 1 / -1; max-width: 520px; width: 100%; justify-self: center;
+  border-radius: 20px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.08);
+  background: #fff;
+}
+@media (min-width: 860px) {
+  .HeroModule .animationContainer { grid-column: 2 / 3; grid-row: 1 / 3; }
+}
+.HeroModule .animationContainer video { width: 100%; height: auto; display: block; object-fit: cover; }
+
+/* Case Study Asymmetric Grid */
+.CaseGridModule { padding: 48px 0 90px; background: transparent !important; }
+.CaseGridModule .data {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px;
+}
+.CaseGridModule .entry {
+  background: #fff; border-radius: 18px; overflow: hidden;
+  border: 1px solid rgba(25,25,25,0.08);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.04);
+  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.35s;
+}
+.CaseGridModule .entry:hover { transform: translateY(-6px); box-shadow: 0 22px 48px rgba(0,0,0,0.1); }
+.CaseGridModule .entry .imageContainer {
+  aspect-ratio: 16 / 10; background-size: cover; background-position: center; background-color: #ebe9e4;
+  transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.CaseGridModule .entry:hover .imageContainer { transform: scale(1.03); }
+.CaseGridModule .entry .text { padding: 1.25rem 1.4rem; }
+.CaseGridModule .entry .text .title {
+  margin: 0; font-family: 'ClarendonLocal', Georgia, serif; font-size: 1.25rem; font-weight: 300;
+  display: flex; align-items: center; gap: 0.6rem;
+}
+.CaseGridModule .entry .dot { width: 7px; height: 7px; border-radius: 50%; background: #ff5b24; flex-shrink: 0; }
+.CaseGridModule .tags { display: flex; gap: 0.5rem; margin-top: 0.65rem; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #666; }
+
+/* Deep Dive & Footer */
+.DeepDiveSplashModule { padding: 70px 0; text-align: center; background: #191919; color: #fff; margin: 40px 0 0; }
+.DeepDiveSplashModule .cta {
+  display: inline-block; margin-top: 1.25rem; padding: 0.8rem 1.8rem;
+  border-radius: 999px; background: #ffd25a; color: #191919; font-weight: 600;
+}
+.Footer { background: #111; color: #eee; padding: 64px 0 40px; }
+.Footer .offices { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 2rem; margin: 2rem 0; }
+.Footer .office { display: flex; flex-direction: column; gap: 0.5rem; }
+.Footer .office img { width: 100%; max-width: 240px; border-radius: 12px; display: block; }
+.Footer .city { font-family: 'ClarendonLocal', Georgia, serif; font-size: 1.2rem; margin: 0.25rem 0 0; }
+.Footer .address { font-size: 0.85rem; opacity: 0.68; line-height: 1.5; margin: 0; }
+.Footer .innerContainer.bottom { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 0.75rem; padding-top: 2rem; cursor: pointer; }
+.Footer .innerContainer.bottom svg { width: 120px; height: 28px; }
+.Footer .innerContainer.bottom .label { font-size: 0.85rem; opacity: 0.75; }
+.sharedVideo, .DebugGrid, .sizeBlock { display: none; }

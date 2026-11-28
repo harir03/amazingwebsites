@@ -6,6 +6,7 @@
 # Build outputs
 **/dist/
 **/build/
+!**/public/build/
 **/.next/
 **/out/
 

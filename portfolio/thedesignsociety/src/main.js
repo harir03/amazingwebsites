@@ -1,8 +1,3 @@
-import './styles/fonts.css';
-import './styles/webflow.css';
-import './styles/custom.css';
-import './styles/crt.css';
-
 import { initCRTOverlay } from './components/CRTOverlay.js';
 import { renderLoader, initLoaderAnimation } from './components/Loader.js';
 import { renderNavigation, initNavigation } from './components/Navigation.js';
