@@ -71,6 +71,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
 | Devtools / Aero | [ZIRKA Interceptor](devtools/zrk/) | [https://www.zrk.technology/](https://www.zrk.technology/) | Webflow + GSAP + Observer + HUD | ✅ Complete ([Local Demo](http://localhost:3010/)) |
 | Portfolio | [Justin Jefferson](portfolio/justinjefferson/) | [https://jjettas.com/](https://jjettas.com/) | Next.js + 3D Holographic + Gyroscope + Web Audio | ✅ Complete ([Local Demo](http://localhost:3011/)) |
 | Portfolio / Agency | [ViV MGMT](portfolio/vivmgmt/) | [https://vivmgmt.com/](https://vivmgmt.com/) | Astro + Quentin Easing + Chromatic Bloom + Studio Clocks | ✅ Complete ([Local Demo](http://localhost:3012/)) |
+| Portfolio | [Adrien Lamy](portfolio/adrienlamy/) | [https://adrienlamy.fr/](https://adrienlamy.fr/) | WebGL Flowmap Mosaic + 2.5D Skull/Puppet Rig + Elastic Squish | ✅ Complete ([Local Demo](http://localhost:3013/)) |
+| Portfolio / Studio | [6G Studio](portfolio/6gstudio/) | [https://6g-studio.com/](https://6g-studio.com/) | Three.js 3D Helical Orbit + Parabolic Shader + Web Audio | ✅ Complete ([Local Demo](http://localhost:3014/)) |
+| Portfolio | [Justine Soulié](portfolio/justinesoulie/) | [https://justinesoulie.fr/](https://justinesoulie.fr/) | WebGL Curved Paper Carousel + 4-Weather About World | ✅ Complete ([Local Demo](http://localhost:3015/)) |
+| Portfolio | [Rahul Bhosale](portfolio/rahuldesign/) | [https://rahul.design/about](https://rahul.design/about) | Scroll Text Fill + Matter.js Drop + WebGL smin Flower + C4 Audio | ✅ Complete ([Local Demo](http://localhost:3016/)) |
+| Portfolio | [Guillaume Zhu](portfolio/guillaumezhu/) | [https://guillaumezhu.com/](https://guillaumezhu.com/) | Three.js Chrome Ripple + GLSL Distortion + Radial Wheel + Matter.js | ✅ Complete ([Local Demo](http://localhost:3017/)) |
+| Portfolio | [Huy Phan](portfolio/huyml/) | [https://huyml.co/](https://huyml.co/) | Push Counter Wipe + Interactive Head Reveal + 3D Magazine Stack | ✅ Complete ([Local Demo](http://localhost:3018/)) |
+| Portfolio | [Todd Hamilton](portfolio/toddham/) | [https://toddham.com/](https://toddham.com/) | Three.js Macintosh 3D + CRT Glitch Shader + Drag Timeline | ✅ Complete ([Local Demo](http://localhost:3019/)) |
+| Portfolio / Studio | [Viki Studio](portfolio/vikistudio/) | [https://viki-studio.com/en/](https://viki-studio.com/en/) | Interactive Character Sphere + Curl Cloud + Bayer 4x4 Dither | ✅ Complete ([Local Demo](http://localhost:3020/)) |
 
 ---
 

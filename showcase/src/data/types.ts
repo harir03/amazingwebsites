@@ -13,7 +13,15 @@ export type ThemeArchetype =
   | "mediterranean-botanical-artisan"
   | "tactical-aerospace-hud"
   | "athletic-fashion-editorial"
-  | "minimalist-editorial-monolith";
+  | "minimalist-editorial-monolith"
+  | "chromatic-kinetic-portfolio"
+  | "crimson-comic-puppet"
+  | "difference-orbit-studio"
+  | "tactile-paper-illustration"
+  | "grid-audio-mono"
+  | "editorial-magazine-3d"
+  | "retro-macintosh-3d"
+  | "dithered-pointcloud-studio";
 
 export type ComponentCategory =
   | "navbar"

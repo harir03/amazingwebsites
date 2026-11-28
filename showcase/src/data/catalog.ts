@@ -13,6 +13,14 @@ import { theDesignSociety } from "./sites/thedesignsociety";
 import { zrkTechnology } from "./sites/zrk";
 import { justinJefferson } from "./sites/justinjefferson";
 import { vivMgmt } from "./sites/vivmgmt";
+import { guillaumeZhu } from "./sites/guillaumezhu";
+import { adrienLamy } from "./sites/adrienlamy";
+import { sixGStudio } from "./sites/6gstudio";
+import { justineSoulie } from "./sites/justinesoulie";
+import { rahulDesign } from "./sites/rahuldesign";
+import { huyPhan } from "./sites/huyml";
+import { toddHam } from "./sites/toddham";
+import { vikiStudio } from "./sites/vikistudio";
 import type { ComponentItem, WebsiteEntry } from "./types";
 
 export type { ComponentCategory, ComponentItem, ThemeArchetype, WebsiteEntry } from "./types";
@@ -33,6 +41,14 @@ export const CATALOG: WebsiteEntry[] = [
   zrkTechnology,
   justinJefferson,
   vivMgmt,
+  guillaumeZhu,
+  adrienLamy,
+  sixGStudio,
+  justineSoulie,
+  rahulDesign,
+  huyPhan,
+  toddHam,
+  vikiStudio,
 ];
 
 export interface CatalogComponent extends ComponentItem {

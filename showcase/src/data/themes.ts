@@ -115,6 +115,62 @@ export const THEMES: ThemeMeta[] = [
     accent: "#18181b",
     blurb: "Staggered chromatic artist galleries, Garamond Narrow high-fashion typography, live studio timezones, Quentin easing.",
   },
+  {
+    id: "chromatic-kinetic-portfolio",
+    name: "Chromatic Kinetic WebGL & Physics Portfolio",
+    short: "Kinetic WebGL",
+    accent: "#ff6b4a",
+    blurb: "Fresnel chromatic ripples, scroll text distortion shaders, radial 3D card wheels, and Matter.js letter physics.",
+  },
+  {
+    id: "crimson-comic-puppet",
+    name: "Crimson WebGL Comic Puppet Portfolio",
+    short: "Comic Puppet",
+    accent: "#ff0b36",
+    blurb: "Opening skull intro flowmap mosaic shader, expression-switching 2.5D puppet, and elastic SplitText squish.",
+  },
+  {
+    id: "difference-orbit-studio",
+    name: "Difference 3D Orbit & Studio Telemetry",
+    short: "3D Orbit",
+    accent: "#ff295e",
+    blurb: "Helical 3D orbit gallery with parabolic card bend shaders, Paris/Seoul clocks, and Web Audio synthesis.",
+  },
+  {
+    id: "tactile-paper-illustration",
+    name: "Tactile Paper & Illustrated WebGL Portfolio",
+    short: "Paper Carousel",
+    accent: "#eb5c1b",
+    blurb: "Parabolic curved image carousel textured with paper grain normals and 4-weather illustrated scenes.",
+  },
+  {
+    id: "grid-audio-mono",
+    name: "Architectural Grid & Audio Instrument Portfolio",
+    short: "Scroll Text Fill",
+    accent: "#f97316",
+    blurb: "Progressive word-by-word scroll text fill, Matter.js TL;DR physics crash, and playable C4 audio rosette.",
+  },
+  {
+    id: "editorial-magazine-3d",
+    name: "Editorial Head Reveal & 3D Magazine Stack",
+    short: "Head Reveal 3D",
+    accent: "#1e1e1e",
+    blurb: "Interactive cursor contour head reveal spotlight paired with hinged WebGL magazine pages and triad palettes.",
+  },
+  {
+    id: "retro-macintosh-3d",
+    name: "Retro Macintosh 3D & CRT Diorama",
+    short: "Retro CRT",
+    accent: "#0084ff",
+    blurb: "Procedural 3D vintage Macintosh running CRT scanline/glitch/ripple shaders and draggable career ruler.",
+  },
+  {
+    id: "dithered-pointcloud-studio",
+    name: "Bayer Dithered Point-Cloud & Volume Studio",
+    short: "Character Sphere",
+    accent: "#d9532f",
+    blurb: "Interactive 3D character sphere with curl-noise cursor vortices, Bayer 4x4 dithering, and Volume 3D cards.",
+  },
 ];
 
 export const THEME_BY_ID = Object.fromEntries(THEMES.map((t) => [t.id, t])) as Record<ThemeArchetype, ThemeMeta>;
